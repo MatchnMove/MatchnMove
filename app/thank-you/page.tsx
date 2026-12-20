@@ -11,7 +11,7 @@ export default async function Thanks() {
   const quote = await getCustomerRequest();
   return (
     <SiteShell>
-      <main className="container-shell max-w-3xl py-16">
+      <div className="container-shell max-w-3xl py-16">
         <p className="font-semibold text-teal-700">Match &apos;n Move</p>
         <h1 className="mt-3 text-4xl font-bold">
           {quote
@@ -66,7 +66,7 @@ export default async function Thanks() {
             Plan your checklist
           </Link>
         </div>
-      </main>
+      </div>
     </SiteShell>
   );
 }

@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { ReactNode } from "react";
+import localFont from "next/font/local";
 import { LanguageProvider } from "@/components/language-provider";
 import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_PHONE, SITE_URL, absoluteUrl } from "@/lib/seo";
@@ -10,6 +11,14 @@ import { PrivateAnalyticsBoundary } from "@/components/private-analytics-boundar
 
 import { MoverAppProvider } from "@/components/mover-app-provider";
 import { LegacyMoverAppRedirect } from "@/components/legacy-mover-app-redirect";
+
+const brandFont = localFont({
+  src: "./fonts/Figtree-Variable.woff2",
+  weight: "300 900",
+  display: "swap",
+  variable: "--font-brand",
+  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -74,7 +83,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#5f6ee8"
+  themeColor: "#0b2556"
 };
 
 const structuredData = {
@@ -146,7 +155,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const initialLocale = resolveLocale(localeCookie);
 
   return (
-    <html lang={initialLocale} suppressHydrationWarning>
+    <html lang={initialLocale} className={brandFont.variable} suppressHydrationWarning>
       <body>
         <LegacyMoverAppRedirect />
         <LanguageProvider initialLocale={initialLocale} localeWasExplicit={Boolean(localeCookie)}>

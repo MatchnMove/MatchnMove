@@ -2,11 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
-  @apply overflow-x-hidden bg-slate-100 text-slate-900;
+  @apply overflow-x-hidden bg-slate-100 font-sans text-slate-900 antialiased;
 }
 .container-shell {
-  @apply mx-auto max-w-6xl px-4;
+  @apply mx-auto max-w-6xl px-4 sm:px-6;
+}
+
+/* ---------- Public marketing design system ---------- */
+.marketing-shell {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+.eyebrow {
+  @apply inline-flex items-center gap-2 text-[0.78rem] font-bold uppercase tracking-[0.16em] text-brand-tealDeep;
+}
+.display-1 {
+  @apply text-[clamp(2.5rem,6vw,4.6rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink;
+  text-wrap: balance;
+}
+.display-2 {
+  @apply text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink;
+  text-wrap: balance;
+}
+.lede {
+  @apply text-lg leading-8 text-slate-600;
+  text-wrap: pretty;
+}
+.btn-primary {
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-brand-orange px-6 py-3 text-base font-bold text-ink shadow-[0_14px_30px_-16px_rgba(217,127,0,0.85)] transition hover:-translate-y-0.5 hover:bg-[#f7a92e] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200;
+}
+.btn-dark {
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-ink px-6 py-3 text-base font-bold text-white transition hover:-translate-y-0.5 hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200;
+}
+.btn-ghost {
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-6 py-3 text-base font-bold text-ink transition hover:border-ink hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200;
+}
+.chip-link {
+  @apply inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-teal hover:text-brand-tealDeep;
+}
+.prose-mm p {
+  @apply mt-4 leading-8 text-slate-700;
+}
+.prose-mm p:first-child {
+  @apply mt-0;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-dark,
+  .btn-ghost {
+    @apply transition-none hover:translate-y-0;
+  }
 }
 .card {
   @apply rounded-xl border bg-white shadow-sm;

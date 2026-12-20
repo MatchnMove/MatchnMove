@@ -11,7 +11,7 @@ export const metadata = createPageMetadata({
 export default function Partner() {
   return (
     <SiteShell>
-      <main className="container-shell max-w-4xl py-12 sm:py-20">
+      <div className="container-shell max-w-4xl py-12 sm:py-20">
         <p className="font-semibold text-teal-700">For cleaning companies</p>
         <h1 className="mt-3 text-4xl font-bold">
           Cleaning enquiries from people planning a move.
@@ -75,7 +75,7 @@ export default function Partner() {
             Partner support
           </Link>
         </div>
-      </main>
+      </div>
     </SiteShell>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import {
   AddressAutocomplete,
   AddressSuggestion,
@@ -34,7 +34,29 @@ const buildAddressState = (suggestion: AddressSuggestion): AddressState => ({
   country: suggestion.country || "New Zealand",
 });
 
-export function HeroQuoteCard() {
+type HeroQuoteCardProps = {
+  /** Analytics source, e.g. "homepage_hero" or "city_auckland". */
+  source?: string;
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  /** Show the two address fields side by side on wider screens. */
+  inline?: boolean;
+  /** Use h2 for the card title unless the page needs a different level. */
+  headingLevel?: "h2" | "h3";
+  className?: string;
+};
+
+export function HeroQuoteCard({
+  source = "homepage_hero",
+  eyebrow = "Free quotes in minutes",
+  title = "Where are you moving?",
+  description = "Start with your route. You can add the details on the next step.",
+  inline = false,
+  headingLevel = "h2",
+  className = "",
+}: HeroQuoteCardProps = {}) {
+  const Heading = headingLevel;
   const [from, setFrom] = useState<AddressState>(emptyAddress);
   const [to, setTo] = useState<AddressState>(emptyAddress);
   const [errors, setErrors] = useState<{ from?: string; to?: string }>({});
@@ -49,7 +71,7 @@ export function HeroQuoteCard() {
 
     setStarted(true);
     trackAnalyticsEvent("quote_start", {
-      source: "homepage_hero",
+      source,
     });
   };
 
@@ -79,7 +101,7 @@ export function HeroQuoteCard() {
     if (nextErrors.from || nextErrors.to) {
       setErrors(nextErrors);
       trackAnalyticsEvent("quote_route_validation_error", {
-        source: "homepage_hero",
+        source,
         missing_from: Boolean(nextErrors.from),
         missing_to: Boolean(nextErrors.to),
       });
@@ -111,7 +133,7 @@ export function HeroQuoteCard() {
         body: JSON.stringify({ ...draft, form, step: 1 }),
       });
       if (!saved.ok) throw Error();
-      trackAnalyticsEvent("quote_route_complete", { source: "homepage_hero" });
+      trackAnalyticsEvent("quote_route_complete", { source });
       window.location.href = "/quote";
     } catch {
       setSaveError(
@@ -122,12 +144,14 @@ export function HeroQuoteCard() {
   };
 
   return (
-    <form onSubmit={submit} className={styles.card}>
-      <p className={styles.eyebrow}>Let’s get you moving</p>
-      <h2 className={styles.title}>Where are you moving to?</h2>
-      <p className={styles.description}>
-        A fresh start begins with a few details.
-      </p>
+    <form
+      onSubmit={submit}
+      className={`${styles.card} ${inline ? styles.inline : ""} ${className}`}
+      aria-label="Start your free moving quote"
+    >
+      {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+      {title ? <Heading className={styles.title}>{title}</Heading> : null}
+      {description ? <p className={styles.description}>{description}</p> : null}
 
       <div className={styles.addressFields}>
         <AddressAutocomplete
@@ -141,7 +165,7 @@ export function HeroQuoteCard() {
           onSelect={(suggestion) => {
             trackStart();
             trackAnalyticsEvent("quote_address_selected", {
-              source: "homepage_hero",
+              source,
               address_type: "from",
               region: suggestion.region || undefined,
             });
@@ -163,7 +187,7 @@ export function HeroQuoteCard() {
           onSelect={(suggestion) => {
             trackStart();
             trackAnalyticsEvent("quote_address_selected", {
-              source: "homepage_hero",
+              source,
               address_type: "to",
               region: suggestion.region || undefined,
             });
@@ -177,7 +201,7 @@ export function HeroQuoteCard() {
       </div>
 
       {saveError && (
-        <p role="alert">
+        <p role="alert" className={styles.alert}>
           {saveError}{" "}
           <a href="/quote" className="underline">
             Open quote form
@@ -185,13 +209,20 @@ export function HeroQuoteCard() {
         </p>
       )}
       <button disabled={saving} type="submit" className={styles.submit}>
-        {saving ? "Saving your route..." : "Get my free quotes"}
+        {saving ? "Saving your route…" : "Compare free quotes"}
         <ArrowRight aria-hidden="true" size={18} strokeWidth={1.8} />
       </button>
-      <p className={styles.reassurance}>
-        <ShieldCheck aria-hidden="true" size={16} strokeWidth={1.6} />
-        Free to compare. No obligation.
-      </p>
+      <ul className={styles.reassurance} aria-label="What to expect">
+        <li>
+          <Check aria-hidden="true" size={15} strokeWidth={2.6} /> Free
+        </li>
+        <li>
+          <Check aria-hidden="true" size={15} strokeWidth={2.6} /> No obligation
+        </li>
+        <li>
+          <Check aria-hidden="true" size={15} strokeWidth={2.6} /> NZ-wide
+        </li>
+      </ul>
     </form>
   );
 }

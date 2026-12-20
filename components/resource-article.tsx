@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CITY_PAGES, ROUTE_PAGES } from "@/lib/seo-locations";
 import { ArrowRight, CalendarDays, CheckCircle2, Clock3, Info } from "lucide-react";
 import type { MovingResource, ResourceSection } from "@/lib/moving-resources";
 import { getResourceCard } from "@/lib/moving-resources";
@@ -73,6 +74,31 @@ export function ResourceArticle({ resource }: { resource: MovingResource }) {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
+
+              {!isCleaningResource ? (
+                <div className="rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-tealDeep">Compare movers near you</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {[...CITY_PAGES]
+                      .sort((a, b) => Number(resource.slug.startsWith(b.slug)) - Number(resource.slug.startsWith(a.slug)))
+                      .slice(0, 6)
+                      .map((city) => (
+                        <Link key={city.slug} href={`/moving-companies/${city.slug}`} className="chip-link">
+                          {city.name} movers
+                        </Link>
+                      ))}
+                  </div>
+                  {resource.slug === "inter-island-moving-guide" ? (
+                    <div className="mt-4 grid gap-2 text-sm font-semibold">
+                      {ROUTE_PAGES.filter((route) => route.kind === "inter-island").map((route) => (
+                        <Link key={route.slug} href={`/moving-routes/${route.slug}`} className="text-brand-tealDeep underline underline-offset-4">
+                          {route.from} to {route.to} movers
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
               <div className="rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Related resources</p>

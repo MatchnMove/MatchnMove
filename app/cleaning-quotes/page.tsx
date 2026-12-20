@@ -36,7 +36,7 @@ const questions = [
 export default function Cleaning() {
   return (
     <SiteShell>
-      <main>
+      <div>
         <section className="bg-slate-950 py-14 text-white sm:py-20">
           <div className="container-shell max-w-5xl">
             <p className="font-semibold text-teal-200">
@@ -147,7 +147,7 @@ export default function Cleaning() {
             ))}
           </div>
         </div>
-      </main>
+      </div>
     </SiteShell>
   );
 }

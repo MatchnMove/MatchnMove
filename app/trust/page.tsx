@@ -48,7 +48,7 @@ const sections = [
 export default function Trust() {
   return (
     <SiteShell>
-      <main className="container-shell max-w-4xl py-12 sm:py-20">
+      <div className="container-shell max-w-4xl py-12 sm:py-20">
         <p className="font-semibold text-teal-700">Trust &amp; transparency</p>
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
           Know how Match &apos;n Move works.
@@ -81,7 +81,7 @@ export default function Trust() {
             </Link>
           ))}
         </div>
-      </main>
+      </div>
     </SiteShell>
   );
 }

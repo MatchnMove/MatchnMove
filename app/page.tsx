@@ -1,57 +1,65 @@
-import Link from "next/link";
 import { SiteShell } from "@/components/site-shell";
+import { CtaBand, FaqSection } from "@/components/marketing/blocks";
 import { Hero } from "@/src/components/hero/Hero";
+import {
+  CitiesAndRoutes,
+  CostSnapshot,
+  HowItWorks,
+  PartnerBand,
+  ServicesGrid,
+} from "@/src/components/home/HomeSections";
 import { MoverReviewsShowcase } from "@/src/components/home/MoverReviewsShowcase";
 import { MobileQuoteCta } from "@/src/components/home/MobileQuoteCta";
-import { MovingQuotesSeoSection } from "@/src/components/home/MovingQuotesSeoSection";
 import { ResourceHighlights } from "@/src/components/home/ResourceHighlights";
-import { ScrollJourneySection } from "@/src/components/home/ScrollJourneySection";
 import { createPageMetadata } from "@/lib/seo";
+
 export const metadata = createPageMetadata({
-  title: "Free Moving & Cleaning Quotes NZ | Match 'n Move",
+  title: "Compare Movers NZ | Free Moving Quotes | Match 'n Move",
   description:
-    "Request moving quotes from New Zealand companies. Add optional move-out or move-in cleaning, plan your inventory and compare your options without obligation.",
+    "Compare free quotes from NZ moving companies with one short form. Local, long-distance and inter-island moves, plus optional end-of-tenancy cleaning.",
   path: "/",
 });
+
+const homeFaqs = [
+  {
+    q: "Is Match 'n Move really free?",
+    a: "Yes. Requesting and comparing moving quotes is free for customers. Moving companies pay to access enquiries, so there is no fee or markup for you.",
+  },
+  {
+    q: "How many quotes will I get?",
+    a: "It depends on how many moving companies cover your route and whether they are available on your dates. Companies contact you directly with their quote.",
+  },
+  {
+    q: "Do I have to book one of the movers?",
+    a: "No. There is no obligation. Compare the quotes you receive and only book if one suits you. You arrange the booking and payment directly with the company you choose.",
+  },
+  {
+    q: "Who can see my details?",
+    a: "Your details are only shared with relevant moving companies listed on Match 'n Move, based on your route and move.",
+  },
+  {
+    q: "Which parts of New Zealand do you cover?",
+    a: "Requests can be made anywhere in New Zealand, for local moves, long-distance moves on the same island and inter-island moves across Cook Strait.",
+  },
+  {
+    q: "Can I get a cleaner at the same time?",
+    a: "Yes. You can add an optional move-out or move-in clean to your moving request and compare cleaning quotes too.",
+  },
+];
+
 export default function Home() {
   return (
     <SiteShell>
       <Hero />
-      <ScrollJourneySection />
+      <HowItWorks />
+      <ServicesGrid />
+      <CitiesAndRoutes />
+      <CostSnapshot />
       <MoverReviewsShowcase />
-      <MovingQuotesSeoSection />
       <ResourceHighlights />
-      <section className="bg-slate-50 py-12 sm:py-16">
-        <div className="container-shell grid gap-8 md:grid-cols-2">
-          <div>
-            <p className="font-semibold text-teal-700">
-              For moving and cleaning companies
-            </p>
-            <h2 className="mt-3 text-3xl font-bold text-slate-950">
-              Meet customers planning their next move.
-            </h2>
-            <p className="mt-4 leading-7 text-slate-600">
-              Register, set your service areas and review relevant enquiries.
-              See the price before choosing to unlock customer details. Enquiry
-              volume and bookings are not guaranteed.
-            </p>
-          </div>
-          <div className="flex flex-col justify-center gap-4">
-            <Link
-              className="rounded-xl bg-teal-700 px-5 py-3 text-center font-semibold text-white"
-              href="/mover/pricing"
-            >
-              Mover pricing &amp; how it works
-            </Link>
-            <Link
-              className="rounded-xl border border-slate-300 px-5 py-3 text-center font-semibold text-slate-900"
-              href="/cleaner/partner"
-            >
-              Information for cleaning companies
-            </Link>
-          </div>
-        </div>
-      </section>
+      <FaqSection faqs={homeFaqs} title="Questions people ask before they move" />
+      <CtaBand />
+      <PartnerBand />
       <MobileQuoteCta />
     </SiteShell>
   );

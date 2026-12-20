@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Mail, Menu, ShieldCheck, UserRound, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Mail, Menu, UserRound, X } from "lucide-react";
 import {
   ReactNode,
   useCallback,
@@ -17,6 +17,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { useLanguage } from "@/components/language-provider";
 import { SITE_EMAILS, toMailto } from "@/lib/site-emails";
 import logo from "@/public/logo.webp";
+import logoMark from "@/public/logo-mark.png";
 
 type MoverSessionState = {
   authenticated: boolean;
@@ -26,133 +27,48 @@ type MoverSessionState = {
 
 const navGroups = [
   {
-    label: "Get moving",
-    links: [
-      {
-        href: "/quote",
-        label: "Get free moving quotes",
-        copy: "Tell us about your move once.",
-      },
-      {
-        href: "/cleaning-quotes",
-        label: "Moving & cleaning quotes",
-        copy: "Get the move and the clean organised together.",
-      },
-      {
-        href: "/#how-it-works",
-        label: "How it works",
-        copy: "See the three simple steps.",
-      },
-      {
-        href: "/faq",
-        label: "Moving FAQs",
-        copy: "Quick answers before you begin.",
-      },
-    ],
-  },
-  {
     label: "Find movers",
     links: [
-      {
-        href: "/movers",
-        label: "Movers directory",
-        copy: "Browse public mover profiles.",
-      },
-      {
-        href: "/#mover-reviews",
-        label: "Mover reviews",
-        copy: "Read available customer feedback.",
-      },
-      {
-        href: "/moving-quotes/auckland",
-        label: "Auckland moving quotes",
-        copy: "Find movers for Auckland routes.",
-      },
-      {
-        href: "/moving-quotes/wellington",
-        label: "Wellington moving quotes",
-        copy: "Find movers for Wellington routes.",
-      },
-      {
-        href: "/moving-quotes/canterbury",
-        label: "Christchurch moving quotes",
-        copy: "Find movers for Canterbury routes.",
-      },
+      { href: "/moving-companies/auckland", label: "Auckland movers", copy: "Apartments, villas and family homes." },
+      { href: "/moving-companies/wellington", label: "Wellington movers", copy: "Hillside access, steps and tight streets." },
+      { href: "/moving-companies/christchurch", label: "Christchurch movers", copy: "Townhouses, the Port Hills and Selwyn." },
+      { href: "/moving-companies/hamilton", label: "Hamilton movers", copy: "Waikato moves and the Auckland run." },
+      { href: "/moving-companies/tauranga", label: "Tauranga movers", copy: "The Mount, Pāpāmoa and the Bay." },
+      { href: "/moving-companies", label: "All cities & routes", copy: "Every city guide and popular route." },
+      { href: "/movers", label: "Movers directory", copy: "Browse public mover profiles and reviews." },
     ],
   },
   {
-    label: "Planning tools",
+    label: "Services",
     links: [
-      {
-        href: "/moving-inventory",
-        label: "Moving inventory builder",
-        copy: "Plan items by room and reuse your list in a quote.",
-      },
-      {
-        href: "/resources",
-        label: "All moving resources",
-        copy: "Guides and planning tools in one place.",
-      },
-      {
-        href: "/resources#cleaning-guides",
-        label: "Cleaning guides",
-        copy: "Move-out checklists, costs, and practical cleaning advice.",
-      },
-      {
-        href: "/resources/moving-cost-calculator",
-        label: "Moving cost calculator",
-        copy: "Build a broad moving budget.",
-      },
-      {
-        href: "/resources/nz-moving-costs-2026",
-        label: "NZ moving costs 2026",
-        copy: "Understand common price drivers.",
-      },
-      {
-        href: "/resources/moving-house-checklist",
-        label: "Moving-house checklist",
-        copy: "Stay organised before moving day.",
-      },
-      {
-        href: "/resources/inter-island-moving-guide",
-        label: "Inter-Island guide",
-        copy: "Plan a move between the islands.",
-      },
+      { href: "/moving-services/house-movers", label: "House moves", copy: "Family homes, local or nationwide." },
+      { href: "/moving-services/apartment-movers", label: "Apartment & flat moves", copy: "Lifts, stairs and building rules." },
+      { href: "/moving-services/long-distance-movers", label: "Long-distance moves", copy: "Dedicated trucks and shared loads." },
+      { href: "/moving-services/inter-island-movers", label: "Inter-island moves", copy: "North to South Island and back." },
+      { href: "/moving-services/storage-moves", label: "Moves into storage", copy: "Between home and a storage unit." },
+      { href: "/cleaning-quotes", label: "Moving & cleaning quotes", copy: "Add an end-of-tenancy clean." },
+    ],
+  },
+  {
+    label: "Costs & guides",
+    links: [
+      { href: "/resources/moving-cost-calculator", label: "Moving cost calculator", copy: "Build a rough budget in a minute." },
+      { href: "/resources/nz-moving-costs-2026", label: "NZ moving costs 2026", copy: "Typical prices and what changes them." },
+      { href: "/moving-inventory", label: "Moving inventory builder", copy: "List your items room by room." },
+      { href: "/resources/moving-house-checklist", label: "Moving-house checklist", copy: "Stay organised before moving day." },
+      { href: "/resources", label: "All guides", copy: "Moving and cleaning guides in one place." },
     ],
   },
   {
     label: "About",
     links: [
-      {
-        href: "/trust",
-        label: "Trust & provider checks",
-        copy: "Understand what we check and how enquiries work.",
-      },
-      {
-        href: "/about",
-        label: "About Match 'n Move",
-        copy: "Why we built a simpler way to move.",
-      },
-      {
-        href: "/contact",
-        label: "Contact us",
-        copy: "Talk with the Match 'n Move team.",
-      },
-      {
-        href: "/mover/pricing",
-        label: "Mover pricing",
-        copy: "Information for moving companies.",
-      },
-      {
-        href: "/signup",
-        label: "Partner signup",
-        copy: "Moving and cleaning companies choose their account type here.",
-      },
-      {
-        href: "/login",
-        label: "Partner login",
-        copy: "Access your mover or cleaner dashboard.",
-      },
+      { href: "/#how-it-works", label: "How it works", copy: "One request, quotes come to you." },
+      { href: "/trust", label: "Trust & provider checks", copy: "What we check, and what we don't." },
+      { href: "/faq", label: "Moving FAQs", copy: "Quick answers before you begin." },
+      { href: "/about", label: "About Match 'n Move", copy: "Why we built a simpler way to move." },
+      { href: "/contact", label: "Contact us", copy: "Talk with the Match 'n Move team." },
+      { href: "/mover/pricing", label: "For moving companies", copy: "Pricing and how leads work." },
+      { href: "/login", label: "Partner login", copy: "Mover and cleaner dashboards." },
     ],
   },
 ] as const;
@@ -162,66 +78,55 @@ const footerGroups = [
     title: "Customers",
     links: [
       { href: "/quote", label: "Get Free Moving Quotes" },
-      { href: "/movers", label: "Movers Directory" },
       { href: "/#how-it-works", label: "How It Works" },
-      { href: "/faq", label: "FAQ" },
-      { href: "/resources", label: "Moving Resources" },
-      { href: "/resources/moving-cost-calculator", label: "Cost Calculator" },
-      { href: "/moving-quotes/auckland", label: "Auckland Moving Quotes" },
-      { href: "/moving-quotes/wellington", label: "Wellington Moving Quotes" },
-      {
-        href: "/moving-quotes/canterbury",
-        label: "Christchurch Moving Quotes",
-      },
+      { href: "/movers", label: "Movers Directory" },
       { href: "/cleaning-quotes", label: "Moving & Cleaning Quotes" },
+      { href: "/faq", label: "FAQ" },
+      { href: "/trust", label: "Trust & Provider Checks" },
+    ],
+  },
+  {
+    title: "Movers by city",
+    links: [
+      { href: "/moving-companies/auckland", label: "Auckland" },
+      { href: "/moving-companies/wellington", label: "Wellington" },
+      { href: "/moving-companies/christchurch", label: "Christchurch" },
+      { href: "/moving-companies/hamilton", label: "Hamilton" },
+      { href: "/moving-companies/tauranga", label: "Tauranga" },
+      { href: "/moving-companies/dunedin", label: "Dunedin" },
+      { href: "/moving-companies", label: "All cities" },
+    ],
+  },
+  {
+    title: "Popular routes",
+    links: [
+      { href: "/moving-routes/auckland-to-wellington", label: "Auckland to Wellington" },
+      { href: "/moving-routes/auckland-to-christchurch", label: "Auckland to Christchurch" },
+      { href: "/moving-routes/wellington-to-christchurch", label: "Wellington to Christchurch" },
+      { href: "/moving-routes/auckland-to-tauranga", label: "Auckland to Tauranga" },
+      { href: "/moving-routes/auckland-to-hamilton", label: "Auckland to Hamilton" },
+      { href: "/moving-routes/christchurch-to-dunedin", label: "Christchurch to Dunedin" },
     ],
   },
   {
     title: "Guides & Tools",
     links: [
+      { href: "/resources/moving-cost-calculator", label: "Cost Calculator" },
+      { href: "/resources/nz-moving-costs-2026", label: "NZ Moving Costs 2026" },
       { href: "/moving-inventory", label: "Moving Inventory Builder" },
-      {
-        href: "/resources/nz-moving-costs-2026",
-        label: "NZ Moving Costs 2026",
-      },
       { href: "/resources/moving-house-checklist", label: "Moving Checklist" },
-      {
-        href: "/resources/inter-island-moving-guide",
-        label: "Inter-Island Guide",
-      },
-      {
-        href: "/resources/compare-moving-quotes",
-        label: "Compare Moving Quotes",
-      },
-      {
-        href: "/resources/move-out-cleaning-checklist-nz",
-        label: "Move-out Cleaning Checklist",
-      },
+      { href: "/resources/inter-island-moving-guide", label: "Inter-Island Guide" },
+      { href: "/resources", label: "All Guides" },
     ],
   },
   {
-    title: "Moving Companies",
+    title: "For Companies",
     links: [
-      { href: "/signup", label: "Join as a Mover" },
-      { href: "/login", label: "Company Login" },
       { href: "/mover/pricing", label: "Mover Pricing" },
-    ],
-  },
-  {
-    title: "Cleaning Companies",
-    links: [
+      { href: "/signup", label: "Join as a Mover" },
+      { href: "/cleaner/partner", label: "For Cleaners" },
       { href: "/cleaner/register", label: "Join as a Cleaner" },
-      { href: "/cleaner/login", label: "Cleaner Login" },
-      { href: "/cleaning-quotes", label: "How Cleaning Quotes Work" },
-      { href: "/resources", label: "Cleaning Guides" },
-    ],
-  },
-  {
-    title: "Legal & Compliance",
-    links: [
-      { href: "/trust", label: "Trust & Provider Checks" },
-      { href: "/terms", label: "Terms & Conditions" },
-      { href: "/privacy", label: "Data Consent & Privacy" },
+      { href: "/login", label: "Partner Login" },
     ],
   },
 ] as const;
@@ -291,7 +196,7 @@ export function Nav() {
       ? moverSession.accountType === "admin"
         ? `Admin: ${moverSession.accountName}`
         : moverSession.accountName
-      : "Partner portal";
+      : "Partner login";
   const getNavLinkLabel = (href: string, fallback: string) => {
     if (href === "/quote") return t("nav.getQuotes");
     if (href === "/cleaning-quotes") return t("nav.cleaningQuotes");
@@ -389,10 +294,10 @@ export function Nav() {
           </filter>
         </defs>
       </svg>
-      <div className="container-shell flex items-center justify-between gap-3 py-2.5 sm:gap-4 sm:py-3">
+      <div className="marketing-shell flex items-center justify-between gap-3 py-2.5 sm:gap-4">
         <Link
           href="/"
-          className="relative flex h-9 w-[158px] items-center sm:h-12 sm:w-[220px] lg:h-14 lg:w-[265px]"
+          className="relative flex h-9 w-[150px] shrink-0 items-center sm:h-11 sm:w-[190px] xl:h-12 xl:w-[210px]"
           aria-label={t("publicShell.home")}
         >
           <Image
@@ -400,41 +305,37 @@ export function Nav() {
             alt="Match 'n Move"
             priority
             fill
-            sizes="(min-width: 1024px) 265px, (min-width: 640px) 220px, 168px"
+            sizes="(min-width: 1280px) 210px, (min-width: 640px) 190px, 150px"
             className="object-contain object-left"
             style={{ filter: `url(#${logoFilterId})` }}
           />
         </Link>
         <nav
-          className="hidden items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] lg:flex"
+          className="hidden items-center gap-1 lg:flex"
           aria-label={t("publicShell.mainNavigation")}
         >
           {navGroups.map((group) => (
             <div key={group.label} className="group relative">
               <button
                 type="button"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-slate-950 hover:shadow-sm focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue/30 lg:px-4 lg:text-[0.95rem]"
+                className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl px-3 py-2 text-[0.95rem] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-ink focus-visible:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40 xl:px-3.5"
               >
                 {translatePublicShellLabel(t, group.label)}
                 <ChevronDown className="h-4 w-4 text-slate-400 transition duration-200 group-hover:rotate-180 group-focus-within:rotate-180" />
               </button>
               <div className="pointer-events-none invisible absolute left-1/2 top-full z-50 w-[21rem] -translate-x-1/2 translate-y-2 rounded-[22px] border border-slate-200 bg-white p-2 opacity-0 shadow-[0_24px_70px_-30px_rgba(15,23,42,0.35)] transition duration-200 group-hover:pointer-events-auto group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                 <div className="p-2">
-                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-sky-700">
+                  <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-brand-tealDeep">
                     {translatePublicShellLabel(t, group.label)}
                   </p>
                 </div>
-                {group.links.map((link, index) => (
+                {group.links.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`block rounded-2xl px-4 py-3 transition hover:bg-sky-50 focus-visible:bg-sky-50 focus-visible:outline-none ${
-                      group.label === "Find movers" && index === 0
-                        ? "bg-[linear-gradient(135deg,#eff8ff,#f0fdf4)]"
-                        : ""
-                    }`}
+                    className="block rounded-2xl px-4 py-3 transition hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none"
                   >
-                    <span className="block text-sm font-bold text-slate-950">
+                    <span className="block text-sm font-bold text-ink">
                       {getNavLinkLabel(link.href, link.label)}
                     </span>
                     <span className="mt-1 block text-xs font-normal leading-5 text-slate-500">
@@ -450,7 +351,7 @@ export function Nav() {
           <LanguageSelector compact className="hidden lg:inline-flex" />
           <Link
             href="/quote"
-            className="hidden min-h-[44px] items-center justify-center gap-2 rounded-full bg-brandBlue px-5 py-2.5 text-[0.92rem] font-bold leading-none text-white shadow-[0_14px_28px_-18px_rgba(47,115,255,0.8)] transition hover:-translate-y-0.5 hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-100 sm:inline-flex lg:hidden xl:inline-flex"
+            className="hidden min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-orange px-4 py-2.5 text-[0.95rem] font-extrabold leading-none text-ink shadow-[0_12px_24px_-16px_rgba(217,127,0,0.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200 sm:inline-flex"
           >
             {t("nav.getQuotes")}
             <ArrowRight className="h-4 w-4" />
@@ -458,7 +359,7 @@ export function Nav() {
           <Link
             href={moverAccountHref}
             title={moverAccountLabel}
-            className="hidden min-h-[44px] max-w-[13rem] items-center gap-2 whitespace-nowrap rounded-full border border-orange-600/15 bg-accentOrange px-4 py-2.5 text-[0.88rem] font-bold leading-none text-white shadow-[0_14px_28px_-20px_rgba(222,122,58,0.8)] transition hover:-translate-y-0.5 hover:bg-[#d96f31] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-100 md:inline-flex lg:max-w-[16rem] lg:px-5"
+            className="hidden min-h-[44px] max-w-[12rem] items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-[0.9rem] font-semibold leading-none text-slate-600 transition hover:bg-slate-100 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/40 md:inline-flex lg:hidden xl:inline-flex"
           >
             <UserRound className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{moverAccountLabel}</span>
@@ -473,7 +374,7 @@ export function Nav() {
                 : t("publicShell.openMenu")
             }
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#07162b] text-white shadow-[0_8px_18px_-10px_rgba(7,22,43,0.8)] transition hover:bg-slate-800 md:h-10 md:w-10 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-ink text-white transition hover:bg-ink-700 lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" />
@@ -503,14 +404,14 @@ export function Nav() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 28 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute right-4 top-[calc(100%+0.75rem)] z-50 max-h-[calc(100svh-6rem)] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-[28px] border border-slate-200 bg-white/95 p-3 shadow-[0_24px_70px_-32px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:hidden"
+              className="absolute right-4 top-[calc(100%+0.75rem)] z-50 max-h-[calc(100svh-6rem)] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-3 shadow-[0_24px_70px_-32px_rgba(15,23,42,0.35)] lg:hidden"
             >
               <nav className="flex flex-col">
                 <LanguageSelector className="mb-3 w-full" />
                 <Link
                   href="/quote"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="mb-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-brandBlue px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-brandBlue/90"
+                  className="mb-2 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-brand-orange px-4 py-3 text-base font-extrabold text-ink shadow-sm transition hover:brightness-105"
                 >
                   {t("nav.getQuotes")}
                   <ArrowRight className="h-4 w-4" />
@@ -518,11 +419,11 @@ export function Nav() {
                 <Link
                   href="/movers"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="mb-3 rounded-[22px] border border-sky-200 bg-[linear-gradient(135deg,#eff8ff,#f0fdf4)] p-4 shadow-sm"
+                  className="mb-3 rounded-[22px] border border-slate-200 bg-brand-sky/50 p-4"
                 >
                   <span className="flex items-center justify-between gap-3 text-base font-black text-slate-950">
                     {t("publicShell.moversDirectory")}
-                    <ArrowRight className="h-4 w-4 text-sky-700" />
+                    <ArrowRight className="h-4 w-4 text-brand-tealDeep" />
                   </span>
                   <span className="mt-1.5 block text-sm leading-6 text-slate-600">
                     Browse mover profiles, service areas, and public reviews.
@@ -538,10 +439,7 @@ export function Nav() {
                     </p>
                     <div className="mt-1.5 grid gap-0.5">
                       {group.links
-                        .filter(
-                          (link) =>
-                            link.href !== "/quote" && link.href !== "/movers",
-                        )
+                        .filter((link) => link.href !== "/movers" && link.href !== "/login")
                         .map((link) => (
                           <Link
                             key={link.href}
@@ -558,7 +456,7 @@ export function Nav() {
                 <Link
                   href={moverAccountHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="mt-2 inline-flex min-h-[46px] items-center justify-center rounded-2xl bg-accentOrange px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-orange-500"
+                  className="mt-2 inline-flex min-h-[48px] items-center justify-center rounded-2xl border border-slate-300 px-4 py-3 text-base font-semibold text-ink transition hover:bg-slate-50"
                 >
                   <span className="truncate">{moverAccountLabel}</span>
                 </Link>
@@ -574,117 +472,66 @@ export function Nav() {
 export function Footer() {
   const { t } = useLanguage();
   return (
-    <footer className="relative mt-10 overflow-hidden border-t border-slate-200 bg-[linear-gradient(180deg,#eef5fc_0%,#e6eef8_22%,#dce7f3_100%)] sm:mt-16">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[-4%] top-10 h-40 w-40 rounded-full bg-sky-200/55 blur-3xl sm:h-64 sm:w-64" />
-        <div className="absolute right-[-2%] top-20 h-44 w-44 rounded-full bg-orange-100/70 blur-3xl sm:h-72 sm:w-72" />
-        <div className="absolute inset-x-0 top-0 h-32 bg-[linear-gradient(180deg,rgba(255,255,255,0.55),transparent)]" />
-      </div>
-
-      <div className="relative py-10 sm:py-14 lg:py-16">
-        <div className="container-shell">
-          <div className="grid gap-8 border-b border-slate-300/70 pb-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-12 lg:pb-12">
-            <div className="max-w-[42rem]">
-              <p className="section-label text-sky-700">
-                Match &apos;n Move
-              </p>
-              <h2 className="mt-4 max-w-[13ch] text-[clamp(2rem,9vw,4.4rem)] font-black leading-[0.96] tracking-[-0.035em] text-slate-950 sm:max-w-[12ch] sm:leading-[0.92] sm:tracking-[-0.06em]">
-                {t("publicShell.heroTitle")}
-              </h2>
-              <p className="mt-4 max-w-[36rem] text-sm leading-7 text-slate-600 sm:text-base">
-                {t("publicShell.heroCopy")}
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[24px] border border-white/70 bg-white/60 px-4 py-4 shadow-[0_18px_36px_-30px_rgba(15,23,42,0.35)] backdrop-blur">
-                <p className="text-sm font-semibold text-slate-900">
-                  {t("publicShell.freeCustomers")}
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
-                  {t("publicShell.freeCustomersCopy")}
-                </p>
-              </div>
-              <div className="rounded-[24px] border border-white/70 bg-white/60 px-4 py-4 shadow-[0_18px_36px_-30px_rgba(15,23,42,0.35)] backdrop-blur">
-                <p className="text-sm font-semibold text-slate-900">
-                  {t("publicShell.transparentMovers")}
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
-                  {t("publicShell.transparentMoversCopy")}
-                </p>
-              </div>
+    <footer className="bg-ink text-slate-300">
+      <div className="marketing-shell py-14 sm:py-16">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_3fr] lg:gap-14">
+          <div className="max-w-sm">
+            <Link href="/" className="inline-flex items-center gap-3" aria-label={t("publicShell.home")}>
+              <Image src={logoMark} alt="" width={44} height={44} className="h-11 w-11 rounded-xl bg-white p-1" />
+              <span className="text-xl font-extrabold tracking-tight text-white">
+                Match <span className="text-brand-orange">&apos;n</span> Move
+              </span>
+            </Link>
+            <p className="mt-4 leading-7 text-slate-400">
+              Compare free quotes from New Zealand moving companies with one request. Add an end-of-tenancy
+              clean if you need one. No obligation.
+            </p>
+            <Link href="/quote" className="btn-primary mt-6">
+              {t("publicShell.getQuotesNow")}
+              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </Link>
+            <div className="mt-6 flex flex-col gap-2 text-sm">
+              {contactLinks.map((link) => (
+                <a key={link.label} href={link.href} className="inline-flex w-fit items-center gap-2 transition hover:text-white">
+                  <Mail aria-hidden="true" className="h-4 w-4 text-slate-500" />
+                  {link.label}
+                </a>
+              ))}
             </div>
           </div>
 
-          <div className="grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(5,minmax(0,1fr))_minmax(260px,1.5fr)] xl:gap-6 xl:py-12">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 xl:grid-cols-5">
             {footerGroups.map((group) => (
               <div key={group.title}>
-                <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-900">
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-white">
                   {translatePublicShellLabel(t, group.title)}
-                </h3>
-                <nav className="mt-4 flex flex-col gap-3 text-[0.98rem] text-slate-600">
+                </h2>
+                <ul className="mt-4 space-y-2.5 text-[0.95rem]">
                   {group.links.map((link) => (
-                    <Link
-                      key={`${group.title}-${link.label}`}
-                      href={link.href}
-                      className="w-fit transition hover:text-slate-950"
-                    >
-                      {translatePublicShellLabel(t, link.label)}
-                    </Link>
+                    <li key={`${group.title}-${link.label}`}>
+                      <Link href={link.href} className="inline-block py-0.5 transition hover:text-white">
+                        {translatePublicShellLabel(t, link.label)}
+                      </Link>
+                    </li>
                   ))}
-                </nav>
+                </ul>
               </div>
             ))}
-
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-slate-900">
-                {t("publicShell.contact")}
-              </h3>
-              <div className="mt-4 flex flex-col gap-3 text-[0.98rem] text-slate-600">
-                {contactLinks.map((link) => (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className="flex w-fit items-center gap-2 transition hover:text-slate-950"
-                  >
-                    <Mail className="h-4 w-4 text-slate-400" />
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-6 rounded-[28px] border border-slate-800/10 bg-[linear-gradient(145deg,#0f172a,#152645)] p-5 text-white shadow-[0_24px_44px_-28px_rgba(15,23,42,0.8)]">
-                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200">
-                  <ShieldCheck className="h-4 w-4 shrink-0" />
-                  {t("publicShell.commitment")}
-                </div>
-                <p className="mt-3 max-w-[20rem] text-sm leading-6 text-slate-300">
-                  {t("publicShell.commitmentCopy")}
-                </p>
-                <Link
-                  href="/quote"
-                  className="mt-5 inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-accentOrange px-5 py-3 text-sm font-semibold text-white transition hover:translate-y-[-1px] hover:bg-orange-500"
-                >
-                  {t("publicShell.getQuotesNow")}
-                  <ArrowRight className="h-4 w-4 shrink-0" />
-                </Link>
-              </div>
-            </div>
           </div>
+        </div>
 
-          <div className="flex flex-col gap-3 border-t border-slate-300/70 pt-5 text-sm text-slate-500 lg:flex-row lg:items-center lg:justify-between">
-            <p>{t("publicShell.copyright")}</p>
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Link href="/terms" className="transition hover:text-slate-900">
-                {t("publicShell.terms")}
-              </Link>
-              <Link href="/privacy" className="transition hover:text-slate-900">
-                {t("publicShell.privacy")}
-              </Link>
-              <Link href="/contact" className="transition hover:text-slate-900">
-                {t("publicShell.contact")}
-              </Link>
-            </div>
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>{t("publicShell.copyright")}</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/terms" className="transition hover:text-white">
+              {t("publicShell.terms")}
+            </Link>
+            <Link href="/privacy" className="transition hover:text-white">
+              {t("publicShell.privacy")}
+            </Link>
+            <Link href="/contact" className="transition hover:text-white">
+              {t("publicShell.contact")}
+            </Link>
           </div>
         </div>
       </div>
@@ -694,10 +541,16 @@ export function Footer() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <main>
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-ink focus:shadow-lift"
+      >
+        Skip to content
+      </a>
       <Nav />
-      {children}
+      <main id="main-content">{children}</main>
       <Footer />
-    </main>
+    </>
   );
 }

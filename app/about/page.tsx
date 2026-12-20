@@ -16,7 +16,7 @@ export default async function About() {
   ]);
   return (
     <SiteShell>
-      <main className="container-shell max-w-5xl py-12 sm:py-20">
+      <div className="container-shell max-w-5xl py-12 sm:py-20">
         <p className="font-semibold text-teal-700">About Match &apos;n Move</p>
         <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
           A clearer starting point for your next move.
@@ -109,7 +109,7 @@ export default async function About() {
             Contact Match &apos;n Move
           </Link>
         </section>
-      </main>
+      </div>
     </SiteShell>
   );
 }
