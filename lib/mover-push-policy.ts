@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export function isSameOriginPushRequest(origin: string | null, host: string | null, protocol: string) {
   if (!origin || !host || !["https", "http"].includes(protocol)) return false;

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 export const CLEANING_SERVICES = {
   END_OF_TENANCY: "End-of-tenancy cleaning",
   MOVE_OUT: "General move-out cleaning",

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { acceptTeamInvitation } from "@/lib/recruitment-team";
 import { RecruitmentError } from "@/lib/recruitment";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";

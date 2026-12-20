@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { auth } from "@/lib/auth";

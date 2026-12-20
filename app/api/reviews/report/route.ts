@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { prisma } from "@/lib/db";
 import { hasSameOrigin } from "@/lib/request-origin";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { prisma } from "@/lib/db";
 import { inventorySchema } from "@/lib/inventory";
 import { encryptDraft, decryptDraft } from "@/lib/draft-privacy";

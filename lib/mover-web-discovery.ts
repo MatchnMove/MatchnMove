@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { businessTypes } from "@/lib/partner-business";
 import {
   DiscoveryError,

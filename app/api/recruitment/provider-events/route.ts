@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { locked, suppressContact } from "@/lib/recruitment";
 import { normalizeEmail } from "@/lib/recruitment-policy";
 

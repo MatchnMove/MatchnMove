@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const contactAvailability = ["PUBLIC", "NOT_PUBLIC"] as const;
 export function validBusinessEmail(value: string | null | undefined): value is string {

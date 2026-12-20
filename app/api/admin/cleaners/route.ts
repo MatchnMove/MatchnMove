@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { syncRecruitmentOutcomes } from "@/lib/recruitment-outreach";
 import { Prisma } from "@prisma/client";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { requireAdminRequest } from "@/lib/admin-auth";
 import { getCleanerBillingPeriod } from "@/lib/cleaner-billing";
 import { getCleanerActivationError } from "@/lib/cleaner-readiness";

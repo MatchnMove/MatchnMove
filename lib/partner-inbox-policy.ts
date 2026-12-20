@@ -1,6 +1,6 @@
 import sanitizeHtml from "sanitize-html";
 import addressParser from "nodemailer/lib/addressparser";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 import { ADMIN_EMAIL_ADDRESS } from "@/lib/admin-email";

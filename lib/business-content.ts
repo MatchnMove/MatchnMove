@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 export const businessContentSchema = z.object({
   operatorName: z.string().trim().max(160).default(""),
   registrationNumber: z.string().trim().max(40).default(""),
