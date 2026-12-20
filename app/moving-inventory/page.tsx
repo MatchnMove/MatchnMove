@@ -11,7 +11,7 @@ export const metadata = createPageMetadata({
 export default function Inventory() {
   return (
     <SiteShell>
-      <main className="container-shell max-w-4xl py-12">
+      <div className="container-shell max-w-4xl py-12">
         <p className="font-semibold text-teal-700">Planning tools</p>
         <h1 className="mt-3 text-4xl font-bold">
           A clearer picture of what is moving.
@@ -35,7 +35,7 @@ export default function Inventory() {
             Plan your moving checklist
           </Link>
         </div>
-      </main>
+      </div>
     </SiteShell>
   );
 }

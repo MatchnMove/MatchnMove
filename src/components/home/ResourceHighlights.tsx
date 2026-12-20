@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionHeader } from "@/components/marketing/blocks";
 import {
   ArrowRight,
   Calculator,
@@ -38,32 +39,22 @@ export function ResourceHighlights() {
   return (
     <section
       data-analytics-section="homepage_resources"
-      className="bg-white py-12 sm:py-16 lg:py-20"
+      className="bg-white py-16 sm:py-24"
     >
-      <div className="container-shell">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
-              Free moving resources
-            </p>
-            <h2 className="mt-3 max-w-[16ch] text-[clamp(2rem,7vw,4rem)] font-black leading-[0.98] tracking-[-0.04em] text-slate-950">
-              Plan with practical guides before moving day.
-            </h2>
-            <p className="mt-4 max-w-2xl text-base leading-8 text-slate-600">
-              Get clearer on likely costs, prepare the right details, and
-              compare moving quotes on equal terms.
-            </p>
-          </div>
-          <Link
-            href="/resources"
-            className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-slate-950 px-6 py-3 font-semibold text-white"
-          >
-            View all resources
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+      <div className="marketing-shell">
+        <SectionHeader
+          eyebrow="Free planning tools"
+          title="Plan your move with practical guides"
+          copy="Work out a budget, build your inventory and stay on top of moving day."
+          action={
+            <Link href="/resources" className="btn-ghost shrink-0">
+              All guides
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          }
+        />
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {highlights.map((highlight) => {
             const Icon = highlight.icon;
 
@@ -71,19 +62,19 @@ export function ResourceHighlights() {
               <Link
                 key={highlight.href}
                 href={highlight.href}
-                className="group rounded-[26px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff,#f8fbff)] p-5 shadow-sm transition hover:-translate-y-1 hover:border-sky-300"
+                className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-5 transition sm:p-6 hover:-translate-y-1 hover:border-brand-teal/50 hover:shadow-lift"
               >
-                <div className="rounded-2xl bg-sky-50 p-3 text-sky-700 w-fit">
-                  <Icon className="h-5 w-5" />
+                <div className="w-fit rounded-2xl bg-brand-cream p-3 text-brand-orangeDeep">
+                  <Icon aria-hidden="true" className="h-5 w-5" />
                 </div>
-                <h3 className="mt-4 text-xl font-bold tracking-[-0.03em] text-slate-950">
+                <h3 className="mt-4 flex-1 text-base font-extrabold leading-snug text-ink sm:flex-none sm:text-lg">
                   {highlight.title}
                 </h3>
-                <p className="mt-2 text-sm leading-7 text-slate-600">
+                <p className="mt-2 hidden flex-1 text-[0.95rem] leading-7 text-slate-600 sm:block">
                   {highlight.copy}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">
-                  Explore resource
+                <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-tealDeep">
+                  Open
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                 </span>
               </Link>

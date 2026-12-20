@@ -28,6 +28,7 @@ export const CONVERSION_SOURCES = [
   "mover",
   "cleaner",
   "navigation",
+  "landing_page",
 ] as const;
 const aliases: Record<string, string> = {
   quote_cta_click: "quote_cta_clicked",

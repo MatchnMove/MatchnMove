@@ -26,6 +26,12 @@ export function trackAnalyticsEvent(
         ? "/resources/article"
         : path.startsWith("/moving-quotes/")
           ? "/moving-quotes/region"
+          : path.startsWith("/moving-companies/")
+            ? "/moving-companies/city"
+          : path.startsWith("/moving-routes/")
+            ? "/moving-routes/route"
+          : path.startsWith("/moving-services/")
+            ? "/moving-services/service"
           : path.startsWith("/cleaning-quotes/")
             ? "/cleaning-quotes/region"
             : [
@@ -33,6 +39,8 @@ export function trackAnalyticsEvent(
                   "/movers",
                   "/resources",
                   "/cleaning-quotes",
+                  "/moving-companies",
+                  "/moving-services",
                   "/about",
                   "/trust",
                   "/faq",

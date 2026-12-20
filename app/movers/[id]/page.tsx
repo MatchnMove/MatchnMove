@@ -34,7 +34,7 @@ export default async function Profile({
   if (!mover) notFound();
   return (
     <SiteShell>
-      <main className="container-shell max-w-5xl py-12 sm:py-16">
+      <div className="container-shell max-w-5xl py-12 sm:py-16">
         <Link href="/movers" className="font-semibold text-teal-700 underline">
           All moving companies
         </Link>
@@ -193,7 +193,7 @@ export default async function Profile({
             Report incorrect company information
           </Link>
         </section>
-      </main>
+      </div>
     </SiteShell>
   );
 }

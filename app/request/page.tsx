@@ -18,7 +18,7 @@ export default async function RequestPage() {
   const inventory = inventorySchema.safeParse(quote?.inventory);
   return (
     <SiteShell>
-      <main className="container-shell max-w-4xl py-12">
+      <div className="container-shell max-w-4xl py-12">
         <h1 className="text-3xl font-bold">Your moving request</h1>
         {!quote ? (
           <div className="mt-6">
@@ -202,7 +202,7 @@ export default async function RequestPage() {
             )}
           </>
         )}
-      </main>
+      </div>
     </SiteShell>
   );
 }
