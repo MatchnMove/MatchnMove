@@ -1,7 +1,7 @@
 import { MOVING_SERVICES } from "@/lib/profile-trust";
 import { cleaningDetailsSchema } from "@/lib/cleaning-request";
 import { inventorySchema } from "@/lib/inventory";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { SUPPORTED_LOCALE_CODES } from "@/lib/i18n/config";
 import { NZ_SERVICE_AREAS, sanitiseNzServiceAreas } from "@/lib/nz-regions";
 
@@ -54,9 +54,7 @@ export const quoteSchema = z
     recruitmentSharingAllowed: z.boolean().default(false),
     cleaningNotes: z.string().trim().max(2000).optional().nullable(),
     sharingConsent: z.literal(true, {
-      errorMap: () => ({
-        message: "Consent is required before this request can be shared",
-      }),
+      error: "Consent is required before this request can be shared",
     }),
     locale: z.enum(SUPPORTED_LOCALE_CODES).optional().default("en-NZ"),
     transcriptRaw: limitedTranscriptSchema.optional(),
@@ -119,9 +117,7 @@ export const cleanerRegisterSchema = z
     password: passwordSchema,
     confirmPassword: z.string(),
     acceptedTerms: z.literal(true, {
-      errorMap: () => ({
-        message: "You must accept the terms and privacy policy",
-      }),
+      error: "You must accept the terms and privacy policy",
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -200,9 +196,7 @@ export const moverRegisterSchema = z
     password: passwordSchema,
     confirmPassword: z.string(),
     acceptedTerms: z.literal(true, {
-      errorMap: () => ({
-        message: "You must accept the terms and privacy policy",
-      }),
+      error: "You must accept the terms and privacy policy",
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -251,9 +245,7 @@ export const moverDeleteAccountSchema = z.object({
     .min(1, "Enter the confirmation phrase")
     .max(1000, "Confirmation phrase is too long"),
   acknowledged: z.literal(true, {
-    errorMap: () => ({
-      message: "Confirm that you understand this action is permanent",
-    }),
+    error: "Confirm that you understand this action is permanent",
   }),
 });
 

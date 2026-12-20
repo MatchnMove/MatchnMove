@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { validBusinessEmail } from "@/lib/prospect-contacts";
 import { sendViaSmtp, verifyAdminSmtpSender } from "@/lib/email";
 import { canMoverAccessLeads } from "@/lib/mover-lead-access";

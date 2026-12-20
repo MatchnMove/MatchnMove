@@ -1,10 +1,44 @@
+import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "@/lib/password";
 
 const prisma = new PrismaClient();
 
+function isProductionEnvironment() {
+  return (
+    process.env.NODE_ENV === "production" ||
+    process.env.RAILWAY_ENVIRONMENT_NAME === "production"
+  );
+}
+
+async function seedPricingRule() {
+  await prisma.pricingRule.upsert({
+    where: { id: "default-rule" },
+    update: {},
+    create: {
+      id: "default-rule",
+      name: "Default lead pricing",
+      baseLeadPrice: 2000,
+      bedroomModifier: 1000,
+      urgentModifier: 2000,
+      distanceModifier: 2000
+    }
+  });
+}
+
 async function main() {
-  const pwd = await hashPassword("Password123!");
+  await seedPricingRule();
+
+  // The demo mover is a verified account with a login, so it must never be
+  // created on the live site. Set ALLOW_DEMO_MOVER_SEED=true only on a
+  // throwaway preview database.
+  if (isProductionEnvironment() && process.env.ALLOW_DEMO_MOVER_SEED !== "true") {
+    console.log("Seeded: default pricing rule. Skipped the demo mover in production.");
+    return;
+  }
+
+  const seedPassword = process.env.SEED_MOVER_PASSWORD || randomBytes(18).toString("base64url");
+  const pwd = await hashPassword(seedPassword);
   const now = new Date();
   const moverCompanyData = {
     companyName: "AKL Moving",
@@ -89,20 +123,10 @@ async function main() {
     });
   }
 
-  await prisma.pricingRule.upsert({
-    where: { id: "default-rule" },
-    update: {},
-    create: {
-      id: "default-rule",
-      name: "Default lead pricing",
-      baseLeadPrice: 2000,
-      bedroomModifier: 1000,
-      urgentModifier: 2000,
-      distanceModifier: 2000
-    }
-  });
-
   console.log("Seeded:", mover.email);
+  if (!process.env.SEED_MOVER_PASSWORD) {
+    console.log("New demo mover accounts get this generated password:", seedPassword);
+  }
 }
 
 main().finally(async () => prisma.$disconnect());

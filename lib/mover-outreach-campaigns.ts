@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { MoverProspect, OutreachMessage } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { addAucklandCalendar, aucklandMidnight, aucklandParts } from "@/lib/recruitment-dates";

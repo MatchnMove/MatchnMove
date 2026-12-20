@@ -5,7 +5,7 @@ import { mailboxAutomationBlock } from "@/lib/mover-outreach-campaigns";
 import { scopeProspects, type RecruitmentActor } from "@/lib/recruitment-policy";
 import { emailStationStatuses, type EmailStationStatus } from "@/lib/email-station-policy";
 import { outreachEmailTemplates, templateKeysForBusiness } from "@/lib/mover-outreach-templates";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const emailStationQuery = z.object({
   q: z.string().trim().max(100).default(""), status: z.enum(emailStationStatuses).optional(),

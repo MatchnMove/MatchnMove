@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { isValidNzbnChecksum } from "@/lib/nzbn-verification";
 
 export const DISCOVERY_PAGE_SIZE = 20;

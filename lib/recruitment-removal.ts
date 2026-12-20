@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { activity, audit, cancelFollowUps, checkActor, fail, ownedProspect, type Tx } from "@/lib/recruitment";
 import type { RecruitmentActor } from "@/lib/recruitment-policy";
 

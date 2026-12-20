@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { prisma } from "@/lib/db";
 import { CONVERSION_NAMES, CONVERSION_SOURCES } from "@/lib/conversion-policy";
 import { hasSameOrigin } from "@/lib/request-origin";

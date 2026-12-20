@@ -1,5 +1,5 @@
 import { Prisma, RecruitmentStatus } from "@prisma/client";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { isAnyAdminUser, isAdminUser } from "@/lib/admin-auth";
