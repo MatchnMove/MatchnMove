@@ -28,9 +28,9 @@ Full-stack quote marketplace for moving companies built with **Next.js App Route
    npm run dev
    ```
 
-Default seeded mover login:
-- `mover@matchnmove.co.nz`
-- `Password123!`
+The seed creates a local demo mover, `mover@matchnmove.co.nz`. Set `SEED_MOVER_PASSWORD` in `.env` to choose its
+password; otherwise the seed generates one and prints it. The demo mover is never created in production unless
+`ALLOW_DEMO_MOVER_SEED=true` is set, which should only ever be used on a throwaway preview database.
 
 ## Railway deployment
 
@@ -44,6 +44,8 @@ See [Production operations](docs/PRODUCTION_OPERATIONS.md) for the launch-scale 
    npx prisma migrate deploy
    npm run prisma:seed
    ```
+   In production this only creates the default lead pricing rule. If an earlier deploy created
+   `mover@matchnmove.co.nz`, delete that account from the production database.
 
 ## Minimum variables for a first live preview
 - `DATABASE_URL`
