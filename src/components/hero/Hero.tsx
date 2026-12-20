@@ -1,8 +1,7 @@
-﻿import Image from "next/image";
-import { ArrowRight, MapPin, Sparkles, Truck } from "lucide-react";
+import Image from "next/image";
 import { HeroQuoteCard } from "@/src/components/hero/HeroQuoteCard";
-import { TrustStrip } from "@/components/marketing/blocks";
 import heroImage from "@/public/HeroImg.webp";
+import { HeroBelow } from "@/src/components/hero/HeroBelow";
 
 export function Hero() {
   return (
@@ -57,51 +56,22 @@ export function Hero() {
           />
         </div>
 
-        <div className="relative min-w-0">
-          <div className="relative overflow-hidden rounded-[28px] shadow-lift ring-1 ring-ink/5 sm:rounded-[36px]">
+        <div className="relative -mx-5 min-w-0 sm:mx-0">
+          <div className="overflow-hidden ring-1 ring-ink/5 sm:rounded-[36px] sm:shadow-lift">
             <Image
               src={heroImage}
               alt="A moving truck driving through a sunny Auckland suburb with the Sky Tower behind"
               priority
               placeholder="blur"
               sizes="(min-width: 1024px) 46vw, 100vw"
-              className="aspect-[16/11] w-full object-cover object-[38%_50%] lg:aspect-[4/4.4]"
+              className="aspect-[4/3.2] w-full object-cover object-[38%_50%] lg:aspect-[4/4.4]"
             />
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/55 to-transparent"
-            />
-          </div>
-
-          <div className="absolute -left-3 top-5 hidden w-[17.5rem] rounded-2xl bg-white/95 p-4 shadow-lift ring-1 ring-ink/5 backdrop-blur sm:block lg:-left-4 lg:top-10 xl:-left-10">
-            <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-slate-400">Example request</p>
-            <p className="mt-2 flex items-center gap-2 text-base font-extrabold text-ink">
-              <MapPin aria-hidden="true" className="h-4 w-4 text-brand-teal" />
-              Auckland
-              <ArrowRight aria-hidden="true" className="h-4 w-4 text-slate-400" />
-              Wellington
-            </p>
-            <p className="mt-1 text-sm text-slate-600">3-bedroom house · flexible date</p>
-            <div className="mt-3 flex items-center gap-2 rounded-xl bg-brand-sky px-3 py-2 text-sm font-semibold text-brand-blue">
-              <Truck aria-hidden="true" className="h-4 w-4" />
-              Sent to movers on this route
-            </div>
-          </div>
-
-          <div className="absolute -bottom-4 right-4 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lift ring-1 ring-ink/5 backdrop-blur sm:right-6 lg:-right-4 lg:bottom-10">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-cream text-brand-orangeDeep">
-              <Sparkles aria-hidden="true" className="h-5 w-5" />
-            </span>
-            <span>
-              <span className="block text-sm font-extrabold text-ink">Moving out of a rental?</span>
-              <span className="block text-sm text-slate-600">Add an end-of-tenancy clean too</span>
-            </span>
           </div>
         </div>
       </div>
 
-      <div className="marketing-shell pb-12 sm:pb-16">
-        <TrustStrip />
+      <div className="marketing-shell pb-12 pt-6 sm:pb-16 sm:pt-4">
+        <HeroBelow />
       </div>
     </section>
   );
