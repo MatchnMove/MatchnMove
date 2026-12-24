@@ -19,7 +19,7 @@ export function AnalyticsChoice() {
   return (
     <div className="mt-4">
       <button
-        className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold"
+        className="btn-ghost text-left"
         onClick={() => {
           try {
             localStorage.setItem("mm_analytics_opt_out", off ? "0" : "1");

@@ -56,7 +56,7 @@ export function SavedInventory() {
     }
   }
   return (
-    <div className="mt-8">
+    <div>
       <InventoryEditor value={value} onChange={setValue} />
       <p className="mt-4 text-sm leading-6 text-slate-600">
         Saving is optional. Inventory notes can contain personal details, so
@@ -64,11 +64,11 @@ export function SavedInventory() {
         rather than browser local storage. Clear saved progress in the quote
         form.
       </p>
-      <div className="mt-5 flex flex-wrap gap-4">
+      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-end">
         <button
           disabled={busy || !ready}
           onClick={save}
-          className="rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white disabled:opacity-50"
+          className="btn-ghost"
         >
           {busy ? "Saving..." : "Save inventory"}
         </button>
@@ -81,7 +81,7 @@ export function SavedInventory() {
               if (saved) window.location.href = "/quote";
             });
           }}
-          className="rounded-xl border border-slate-300 px-5 py-3 font-semibold"
+          className="btn-primary"
         >
           Use in a quote
         </Link>

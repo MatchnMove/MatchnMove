@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/marketing/blocks";
 import { SiteShell } from "@/components/site-shell";
 import { getCustomerRequest, requestReference } from "@/lib/customer-access";
 export const dynamic = "force-dynamic";
@@ -11,62 +12,67 @@ export default async function Thanks() {
   const quote = await getCustomerRequest();
   return (
     <SiteShell>
-      <div className="container-shell max-w-3xl py-16">
-        <p className="font-semibold text-teal-700">Match &apos;n Move</p>
-        <h1 className="mt-3 text-4xl font-bold">
-          {quote
-            ? "Your request has been received."
-            : "View your request securely."}
-        </h1>
-        {quote ? (
-          <>
-            <p className="mt-5 break-all font-semibold">
-              {requestReference(quote.id)}
-            </p>
-            <p className="mt-5 text-lg leading-8 text-slate-600">
+      <PageHero
+        eyebrow={<>Match &apos;n Move</>}
+        title={quote ? "Your request has been received." : "View your request securely."}
+        copy={
+          quote ? (
+            <>
               Suitable companies can review your moving enquiry
-              {quote.cleaningRequest
-                ? " and your separate cleaning enquiry"
-                : ""}
-              . Responses depend on provider availability. Companies contact you
-              directly by email or phone, and you can choose whether to accept
-              any quote.
-            </p>
-            <ol className="mt-7 list-decimal space-y-3 pl-6 leading-7 text-slate-600">
-              <li>Check your submitted details and keep your reference.</li>
-              <li>
-                Discuss scope, pricing and terms with companies that respond.
-              </li>
-              <li>
-                Confirm any booking directly with the provider you choose.
-              </li>
-            </ol>
-            <Link
-              href="/request"
-              className="mt-7 inline-block rounded-xl bg-teal-700 px-6 py-3 font-semibold text-white"
-            >
+              {quote.cleaningRequest ? " and your separate cleaning enquiry" : ""}. Responses depend on
+              provider availability. Companies contact you directly by email or phone, and you can choose
+              whether to accept any quote.
+            </>
+          ) : (
+            "Use the browser where you submitted your enquiry or open your private return link. A reference in a URL does not prove a request was submitted."
+          )
+        }
+        actions={
+          quote ? (
+            <Link href="/request" className="btn-primary">
               View request &amp; create a private return link
             </Link>
-          </>
-        ) : (
-          <p className="mt-5 leading-7 text-slate-600">
-            Use the browser where you submitted your enquiry or open your
-            private return link. A reference in a URL does not prove a request
-            was submitted.
+          ) : undefined
+        }
+      >
+        {quote ? (
+          <p className="mt-6 text-slate-600">
+            Your reference:{" "}
+            <span className="break-all font-extrabold text-ink">{requestReference(quote.id)}</span>
           </p>
-        )}
-        <div className="mt-8 flex flex-wrap gap-5">
-          <Link href="/contact" className="text-teal-700 underline">
-            Request support
-          </Link>
-          <Link
-            href="/resources/moving-house-checklist"
-            className="text-teal-700 underline"
-          >
-            Plan your checklist
-          </Link>
+        ) : null}
+      </PageHero>
+      <section className="bg-white py-12 sm:py-16">
+        <div className="marketing-shell">
+          {quote ? (
+            <>
+              <h2 className="display-2">What happens next</h2>
+              <ol className="mt-8 grid gap-4 md:grid-cols-3">
+                {[
+                  "Check your submitted details and keep your reference.",
+                  "Discuss scope, pricing and terms with companies that respond.",
+                  "Confirm any booking directly with the provider you choose.",
+                ].map((step, index) => (
+                  <li key={step} className="panel flex gap-4 sm:p-6">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-cream font-extrabold text-brand-orangeDeep">
+                      {index + 1}
+                    </span>
+                    <span className="leading-7 text-slate-700">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+          <div className={`flex flex-col gap-3 sm:flex-row ${quote ? "mt-10" : ""}`}>
+            <Link href="/contact" className="btn-ghost">
+              Request support
+            </Link>
+            <Link href="/resources/moving-house-checklist" className="btn-ghost">
+              Plan your checklist
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </SiteShell>
   );
 }

@@ -39,11 +39,8 @@ const config: Config = {
           blue: "#1656a6",
           sky: "#e8f1fb",
           cream: "#fff8ec",
+          mist: "#f6f8fb",
         },
-        slateBlue: "#435766",
-        accentOrange: "#de7a3a",
-        brandOrange: "#de7a3a",
-        brandBlue: "#1656a6",
       },
       boxShadow: {
         lift: "0 24px 60px -32px rgba(11, 37, 86, 0.45)",

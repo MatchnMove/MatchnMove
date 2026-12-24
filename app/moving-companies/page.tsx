@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { Breadcrumbs, CtaBand } from "@/components/marketing/blocks";
+import { CtaBand, PageHero } from "@/components/marketing/blocks";
 import { NZ_SERVICE_AREA_GROUPS } from "@/lib/nz-regions";
 import { CITY_PAGES, ROUTE_KIND_LABEL, ROUTE_PAGES } from "@/lib/seo-locations";
 import { createPageMetadata, toRegionSlug } from "@/lib/seo";
@@ -16,27 +16,20 @@ export const metadata = createPageMetadata({
 export default function MovingCompaniesIndex() {
   return (
     <SiteShell>
-      <section className="bg-[linear-gradient(160deg,#fff8ec_0%,#ffffff_45%,#eaf3fb_100%)]">
-        <div className="marketing-shell py-12 sm:py-16">
-          <Breadcrumbs
-            items={[
-              { name: "Home", href: "/" },
-              { name: "Movers by city", href: "/moving-companies" },
-            ]}
-          />
-          <h1 className="display-1 mt-6 max-w-4xl !text-[clamp(2.2rem,5vw,3.8rem)]">
-            Compare moving companies across New Zealand
-          </h1>
-          <p className="lede mt-5 max-w-2xl">
-            Pick your city for local tips and typical costs, or choose a popular route if you are moving between
-            cities. Every request is free and comes with no obligation.
-          </p>
-          <Link href="/quote" className="btn-primary mt-8">
+      <PageHero
+        crumbs={[
+          { name: "Home", href: "/" },
+          { name: "Movers by city", href: "/moving-companies" },
+        ]}
+        title="Compare moving companies across New Zealand"
+        copy="Pick your city for local tips and typical costs, or choose a popular route if you are moving between cities. Every request is free and comes with no obligation."
+        actions={
+          <Link href="/quote" className="btn-primary">
             Get my free quotes
             <ArrowRight aria-hidden="true" className="h-5 w-5" />
           </Link>
-        </div>
-      </section>
+        }
+      />
 
       <section className="bg-white py-14 sm:py-20">
         <div className="marketing-shell">
@@ -64,7 +57,7 @@ export default function MovingCompaniesIndex() {
         </div>
       </section>
 
-      <section className="bg-[#f6f8fb] py-14 sm:py-20">
+      <section className="bg-brand-mist py-14 sm:py-20">
         <div className="marketing-shell">
           <h2 className="display-2">Popular moving routes</h2>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

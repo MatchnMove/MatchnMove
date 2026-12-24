@@ -166,7 +166,7 @@ const dashboardSections = [
 ] as const;
 
 const accountInputClass =
-  "mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-brandBlue focus:ring-4 focus:ring-sky-100 disabled:bg-slate-100";
+  "mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-brand-blue focus:ring-4 focus:ring-sky-100 disabled:bg-slate-100";
 
 const leadStatusStyles: Record<string, string> = {
   NEW: "bg-sky-100 text-sky-800",
@@ -590,7 +590,7 @@ export function CleanerDashboardExperience({
               )}
             </button>
             <Link href="/" className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brandBlue text-white shadow-sm">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-blue text-white shadow-sm">
                 <Sparkles className="h-5 w-5" />
               </span>
               <span className="min-w-0">
@@ -662,7 +662,7 @@ export function CleanerDashboardExperience({
                 className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${section === id ? "bg-white text-slate-950 shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
               >
                 <Icon
-                  className={`h-4.5 w-4.5 ${section === id ? "text-brandBlue" : "text-slate-400"}`}
+                  className={`h-4.5 w-4.5 ${section === id ? "text-brand-blue" : "text-slate-400"}`}
                 />
                 {t(labelKey)}
                 {id === "leads" &&
@@ -721,7 +721,7 @@ export function CleanerDashboardExperience({
                     <button
                       type="button"
                       onClick={() => changeSection("account")}
-                      className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brandBlue px-4 py-2 font-bold text-white"
+                      className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-blue px-4 py-2 font-bold text-white"
                     >
                       {t("cleanerDashboard.chooseRegions")}{" "}
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1155,7 +1155,7 @@ function LeadsSection({
             key={value}
             type="button"
             onClick={() => setFilter(value)}
-            className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${filter === value ? "border-brandBlue bg-brandBlue text-white" : "border-slate-200 bg-white text-slate-600 hover:border-sky-300"}`}
+            className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${filter === value ? "border-brand-blue bg-brand-blue text-white" : "border-slate-200 bg-white text-slate-600 hover:border-sky-300"}`}
           >
             {label}{" "}
             <span
@@ -1232,7 +1232,7 @@ function LeadsSection({
                     type="button"
                     disabled={busyLeadId === lead.id}
                     onClick={() => onOpenLead(lead)}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white transition hover:bg-brandBlue disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-blue disabled:opacity-60"
                   >
                     {busyLeadId === lead.id ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -1726,7 +1726,7 @@ function AccountSection({
                       return (
                         <label
                           key={area}
-                          className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition focus-within:ring-2 focus-within:ring-brandBlue focus-within:ring-offset-2 ${selected ? "border-brandBlue bg-brandBlue text-white" : "border-slate-300 bg-white text-slate-600 hover:border-sky-300"}`}
+                          className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition focus-within:ring-2 focus-within:ring-brand-blue focus-within:ring-offset-2 ${selected ? "border-brand-blue bg-brand-blue text-white" : "border-slate-300 bg-white text-slate-600 hover:border-sky-300"}`}
                         >
                           <input
                             type="checkbox"
@@ -1759,7 +1759,7 @@ function AccountSection({
               (profile.status === "ACTIVE" &&
                 !hasCleanerServiceRegions(form.serviceAreas))
             }
-            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brandBlue px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-blue px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
           >
             {saving ? (
               <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -2151,7 +2151,7 @@ function LeadDetailsModal({
                     type="button"
                     disabled={busy || !accountActive}
                     onClick={onUnlock}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accentOrange px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#d46f30] disabled:cursor-not-allowed disabled:bg-slate-400"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-[#f7a92e] disabled:cursor-not-allowed disabled:bg-slate-300"
                   >
                     {busy ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -2242,7 +2242,7 @@ function UnlockConfirmation({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accentOrange px-4 py-3 text-sm font-bold text-white hover:bg-[#d46f30] disabled:opacity-60"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-orange px-4 py-3 text-sm font-bold text-ink hover:bg-[#f7a92e] disabled:opacity-60"
           >
             {busy ? (
               <LoaderCircle className="h-4 w-4 animate-spin" />

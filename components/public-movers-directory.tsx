@@ -59,48 +59,47 @@ export function PublicMoversDirectory({ movers }: PublicMoversDirectoryProps) {
   const hasSearch = deferredSearchValue.trim().length > 0;
 
   return (
-    <div className="mt-6 sm:mt-10">
-      <div className="rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.05))] p-4 shadow-[0_24px_60px_-44px_rgba(2,6,23,0.7)] backdrop-blur-xl sm:rounded-[30px] sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="section-label text-sky-100/80">
-              Search by service area
-            </p>
-            <p className="mt-3 text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
+    <div>
+      <div className="panel">
+        <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-10">
+          <div>
+            <h2 className="panel-title">Search by service area</h2>
+            <p className="mt-2 leading-7 text-slate-600">
               Find movers covering your region, read their company information
               and available customer reviews.
             </p>
           </div>
 
-          <div className="w-full max-w-xl">
+          <div className="relative w-full">
             <label htmlFor="mover-service-area-search" className="sr-only">
               Search movers by service area
             </label>
-            <div className="flex min-h-[58px] items-center gap-3 rounded-[22px] border border-white/12 bg-slate-950/20 px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <Search className="h-4 w-4 shrink-0 text-sky-100/80" />
-              <input
-                id="mover-service-area-search"
-                value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
-                placeholder="Search Auckland, Wellington, Canterbury..."
-                autoComplete="off"
-                className="h-full w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-400 sm:text-base"
-              />
-              {searchValue ? (
-                <button
-                  type="button"
-                  onClick={() => setSearchValue("")}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-slate-200 transition hover:bg-white/[0.1]"
-                  aria-label="Clear service area search"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              ) : null}
-            </div>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-brand-teal"
+            />
+            <input
+              id="mover-service-area-search"
+              value={searchValue}
+              onChange={(event) => setSearchValue(event.target.value)}
+              placeholder="Auckland, Wellington, Canterbury..."
+              autoComplete="off"
+              className="field pl-12 pr-14"
+            />
+            {searchValue ? (
+              <button
+                type="button"
+                onClick={() => setSearchValue("")}
+                className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-ink"
+                aria-label="Clear service area search"
+              >
+                <X aria-hidden="true" className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           {serviceAreaOptions.map((area) => {
             const isActive =
               area.toLowerCase() === searchValue.trim().toLowerCase();
@@ -109,11 +108,12 @@ export function PublicMoversDirectory({ movers }: PublicMoversDirectoryProps) {
               <button
                 key={area}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setSearchValue(isActive ? "" : area)}
-                className={`rounded-full border px-3 py-2 text-sm font-semibold transition ${
+                className={`inline-flex min-h-[40px] items-center rounded-full border px-4 py-2 text-sm font-semibold transition ${
                   isActive
-                    ? "border-sky-200/40 bg-sky-300/15 text-white"
-                    : "border-white/10 bg-white/[0.05] text-slate-200 hover:border-sky-200/25 hover:bg-white/[0.09]"
+                    ? "border-ink bg-ink text-white"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-brand-teal hover:text-brand-tealDeep"
                 }`}
               >
                 {area}
@@ -121,46 +121,40 @@ export function PublicMoversDirectory({ movers }: PublicMoversDirectoryProps) {
             );
           })}
         </div>
+      </div>
 
-        <div className="mt-5 flex flex-col gap-2 text-sm text-slate-300 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            Showing{" "}
-            <span className="font-semibold text-white">
-              {filteredMovers.length}
-            </span>{" "}
-            mover
-            {filteredMovers.length === 1 ? "" : "s"}
-            {hasSearch ? (
-              <>
-                {" "}
-                for{" "}
-                <span className="font-semibold text-white">
-                  {formatServiceAreaLabel(deferredSearchValue)}
-                </span>
-              </>
-            ) : null}
-            .
-          </p>
-          <p className="text-sky-100/80">
-            Reviewed companies first; company names break ties.
-          </p>
-        </div>
+      <div className="mt-8 flex flex-col gap-1 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+        <p role="status">
+          Showing{" "}
+          <span className="font-bold text-ink">{filteredMovers.length}</span>{" "}
+          mover
+          {filteredMovers.length === 1 ? "" : "s"}
+          {hasSearch ? (
+            <>
+              {" "}
+              for{" "}
+              <span className="font-bold text-ink">
+                {formatServiceAreaLabel(deferredSearchValue)}
+              </span>
+            </>
+          ) : null}
+          .
+        </p>
+        <p>Reviewed companies first; company names break ties.</p>
       </div>
 
       {filteredMovers.length > 0 ? (
-        <div className="mt-6 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3 sm:gap-4">
+        <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredMovers.map((mover) => (
             <PublicMoverCard key={mover.id} mover={mover} />
           ))}
         </div>
       ) : (
-        <div className="mt-6 rounded-[28px] border border-dashed border-white/14 bg-white/[0.05] px-6 py-10 text-center">
-          <p className="text-lg font-semibold text-white">
-            No movers found for that service area.
-          </p>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-300">
-            Try a nearby region or clear the search to browse the full directory
-            of trusted movers.
+        <div className="panel mt-4 text-center sm:p-12">
+          <h2 className="panel-title">No movers found for that service area.</h2>
+          <p className="mx-auto mt-3 max-w-2xl leading-7 text-slate-600">
+            Try a nearby region or clear the search to browse the full
+            directory.
           </p>
         </div>
       )}

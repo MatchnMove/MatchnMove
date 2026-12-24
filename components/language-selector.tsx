@@ -19,7 +19,7 @@ export function LanguageSelector({ compact = false, className }: { compact?: boo
         value={locale}
         onChange={(event) => setLocale(event.target.value as AppLocale)}
         className={cx(
-          "min-h-10 max-w-full appearance-none rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-8 text-sm font-semibold text-slate-700 outline-none transition focus:border-brandBlue focus:ring-4 focus:ring-indigo-100",
+          "min-h-10 max-w-full appearance-none rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-8 text-sm font-semibold text-slate-700 outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-indigo-100",
           compact ? "w-12 cursor-pointer text-transparent [&>option]:text-slate-900" : "w-full sm:w-auto",
         )}
       >

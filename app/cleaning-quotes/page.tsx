@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowRight, House, KeyRound, Sparkles } from "lucide-react";
+import { CtaBand, FaqSection, PageHero } from "@/components/marketing/blocks";
 import { SiteShell } from "@/components/site-shell";
 import { createPageMetadata } from "@/lib/seo";
 export const metadata = createPageMetadata({
@@ -33,121 +35,117 @@ const questions = [
     "Yes. You can choose whether to accept any offer. Cleaning remains optional and is only requested when you select it and consent to sharing.",
   ],
 ];
+const situations = [
+  {
+    Icon: KeyRound,
+    title: "Moving out",
+    copy: "Choose end-of-tenancy, general move-out or deep cleaning. Confirm what your tenancy or property handover needs with your cleaner.",
+  },
+  {
+    Icon: House,
+    title: "Moving in",
+    copy: "Plan a clean before unpacking. Select the destination and give permission to share that property with relevant cleaners.",
+  },
+  {
+    Icon: Sparkles,
+    title: "Specialist requirements",
+    copy: "Choose oven, carpet, window, kitchen and bathroom cleaning, or add other requirements. Providers confirm which services they can offer.",
+  },
+] as const;
+const steps = [
+  "Enter pickup, destination and moving requirements.",
+  "In the final step, choose optional cleaning, its services and the property to clean.",
+  "Consent to sharing. Relevant providers can respond directly with separate quotes.",
+] as const;
 export default function Cleaning() {
   return (
     <SiteShell>
-      <div>
-        <section className="bg-slate-950 py-14 text-white sm:py-20">
-          <div className="container-shell max-w-5xl">
-            <p className="font-semibold text-teal-200">
-              Moving quotes + optional cleaning
-            </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
-              Moving house? Get the clean sorted too.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-              One starting process for the move and the clean. Request moving
-              quotes, then add cleaning for your old place or new home without
-              entering the same property details again.
-            </p>
-            <Link
-              className="mt-7 inline-block rounded-xl bg-teal-300 px-6 py-4 font-semibold text-slate-950"
-              href="/quote?cleaning=1"
-            >
-              Start moving &amp; cleaning quotes
-            </Link>
-            <p className="mt-4 text-sm text-slate-300">
-              Free to request &middot; optional cleaning &middot; no obligation
-            </p>
-          </div>
-        </section>
-        <div className="container-shell max-w-5xl py-12">
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              [
-                "Moving out",
-                "Choose end-of-tenancy, general move-out or deep cleaning. Confirm what your tenancy or property handover needs with your cleaner.",
-              ],
-              [
-                "Moving in",
-                "Plan a clean before unpacking. Select the destination and give permission to share that property with relevant cleaners.",
-              ],
-              [
-                "Specialist requirements",
-                "Choose oven, carpet, window, kitchen and bathroom cleaning, or add other requirements. Providers confirm which services they can offer.",
-              ],
-            ].map(([title, text]) => (
-              <section
-                className="rounded-2xl border border-slate-200 p-6"
-                key={title}
-              >
-                <h2 className="text-xl font-bold">{title}</h2>
-                <p className="mt-3 leading-7 text-slate-600">{text}</p>
+      <PageHero
+        crumbs={[
+          { name: "Home", href: "/" },
+          { name: "Cleaning quotes", href: "/cleaning-quotes" },
+        ]}
+        eyebrow="Moving quotes + optional cleaning"
+        title="Moving house? Get the clean sorted too."
+        copy="One starting process for the move and the clean. Request moving quotes, then add cleaning for your old place or new home without entering the same property details again."
+        actions={
+          <Link className="btn-primary" href="/quote?cleaning=1">
+            Start moving &amp; cleaning quotes
+            <ArrowRight aria-hidden="true" className="h-5 w-5" />
+          </Link>
+        }
+      >
+        <p className="mt-4 text-sm font-medium text-slate-600">
+          Free to request &middot; optional cleaning &middot; no obligation
+        </p>
+      </PageHero>
+
+      <section className="bg-white py-14 sm:py-20">
+        <div className="marketing-shell">
+          <div className="grid gap-4 md:grid-cols-3">
+            {situations.map(({ Icon, title, copy }) => (
+              <section className="panel sm:p-7" key={title}>
+                <span className="icon-tile">
+                  <Icon aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <h2 className="panel-title mt-5">{title}</h2>
+                <p className="mt-3 leading-7 text-slate-600">{copy}</p>
               </section>
             ))}
           </div>
-          <section className="mt-10 rounded-2xl bg-teal-50 p-7">
-            <h2 className="text-2xl font-bold">
-              Plan the handover, not just the date.
-            </h2>
-            <p className="mt-4 leading-7 text-slate-700">
-              Tell cleaners whether the property will be empty, your preferred
-              date or flexible window, and whether cleaning should happen before
-              or after the movers. Add parking, stairs or key arrangements
-              privately. Confirm timing directly before booking.
-            </p>
-          </section>
-          <section className="mt-10">
-            <h2 className="text-3xl font-bold">How the shared request works</h2>
-            <ol className="mt-5 list-decimal space-y-3 pl-6 leading-7 text-slate-600">
-              <li>Enter pickup, destination and moving requirements.</li>
-              <li>
-                In the final step, choose optional cleaning, its services and
-                the property to clean.
-              </li>
-              <li>
-                Consent to sharing. Relevant providers can respond directly with
-                separate quotes.
-              </li>
-            </ol>
-          </section>
-          <section className="mt-12">
-            <h2 className="text-3xl font-bold">Cleaning quote questions</h2>
-            <div className="mt-5 space-y-3">
-              {questions.map(([q, a]) => (
-                <details
-                  className="rounded-xl border border-slate-200 p-5"
-                  key={q}
-                >
-                  <summary className="cursor-pointer font-semibold">
-                    {q}
-                  </summary>
-                  <p className="mt-3 leading-7 text-slate-600">{a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-          <div className="mt-10 flex flex-wrap gap-5">
-            {[
-              ["/quote?cleaning=1", "Start your request"],
-              ["/trust", "How information is shared"],
-              [
-                "/resources/move-out-cleaning-checklist-nz",
-                "Move-out cleaning checklist",
-              ],
-              ["/cleaner/partner", "For cleaning companies"],
-            ].map(([href, label]) => (
-              <Link
-                key={href}
-                href={href}
-                className="py-3 font-semibold text-teal-700 underline"
-              >
-                {label}
-              </Link>
-            ))}
+
+          <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <section>
+              <h2 className="display-2">How the shared request works</h2>
+              <ol className="mt-8 space-y-4">
+                {steps.map((step, index) => (
+                  <li key={step} className="flex gap-4 leading-7 text-slate-600">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-cream text-base font-extrabold text-brand-orangeDeep">
+                      {index + 1}
+                    </span>
+                    <span className="pt-1.5">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section className="panel-muted self-start">
+              <h2 className="panel-title">Plan the handover, not just the date.</h2>
+              <p className="mt-4 leading-7 text-slate-600">
+                Tell cleaners whether the property will be empty, your preferred
+                date or flexible window, and whether cleaning should happen before
+                or after the movers. Add parking, stairs or key arrangements
+                privately. Confirm timing directly before booking.
+              </p>
+              <ul className="mt-5 space-y-1">
+                {[
+                  ["/trust", "How information is shared"],
+                  ["/resources/move-out-cleaning-checklist-nz", "Move-out cleaning checklist"],
+                  ["/cleaner/partner", "For cleaning companies"],
+                ].map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} className="text-link inline-block py-1.5">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         </div>
-      </div>
+      </section>
+
+      <FaqSection
+        withSchema={false}
+        eyebrow="Cleaning"
+        title="Cleaning quote questions"
+        faqs={questions.map(([q, a]) => ({ q, a }))}
+      />
+      <CtaBand
+        title="Ready to organise the move and the clean?"
+        copy="One request for both. Free, with no obligation to book."
+        href="/quote?cleaning=1"
+        label="Start my request"
+      />
     </SiteShell>
   );
 }

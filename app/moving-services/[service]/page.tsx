@@ -76,7 +76,7 @@ export default async function MovingServicePage({ params }: { params: Promise<{ 
               it is to compare.
             </p>
           </div>
-          <div className="rounded-[28px] bg-[#f6f8fb] p-6 sm:p-8">
+          <div className="rounded-[28px] bg-brand-mist p-6 sm:p-8">
             <CheckList items={service.tellMovers} />
             <Link href={service.quoteHref} className="btn-primary mt-8 w-full sm:w-auto">
               Get free quotes

@@ -77,20 +77,21 @@ export function MovingChecklist() {
     URL.revokeObjectURL(url);
   }
   return (
-    <section className="container-shell my-10 max-w-4xl print:my-0">
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-        <p className="font-semibold text-teal-700">Your personal plan</p>
-        <h2 className="mt-3 text-3xl font-bold">Make the checklist yours.</h2>
-        <p className="mt-4 text-sm leading-7 text-slate-600">
+    <section className="bg-white pt-12 sm:pt-16 print:pt-0">
+      <div className="marketing-shell">
+      <div className="panel max-w-4xl shadow-lift">
+        <p className="eyebrow">Your personal plan</p>
+        <h2 className="mt-3 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">Make the checklist yours.</h2>
+        <p className="mt-4 leading-7 text-slate-600">
           No account required. Only your moving date and completed task IDs are
           saved on this browser, for 90 days after your last change. No address
           or contact details are stored here.
         </p>
-        <label className="mt-5 block font-semibold">
+        <label className="field-label mt-6">
           Moving date (optional)
           <input
             type="date"
-            className="mt-2 block min-h-12 w-full rounded-xl border border-slate-300 p-3 sm:w-72"
+            className="field mt-2 block font-normal sm:w-72"
             value={date}
             onChange={(e) => {
               setDate(e.target.value);
@@ -98,30 +99,30 @@ export function MovingChecklist() {
             }}
           />
         </label>
-        <p className="mt-4 font-semibold" role="status">
+        <p className="mt-6 font-bold text-ink" role="status">
           {done.length} of {CHECKLIST_TASKS.length} complete
         </p>
         <progress
-          className="mt-3 h-3 w-full accent-teal-700"
+          className="mm-progress mt-3 block h-2.5 w-full"
           max={CHECKLIST_TASKS.length}
           value={done.length}
           aria-label="Checklist progress"
         />
         {Array.from(new Set(CHECKLIST_TASKS.map((t) => t.group))).map(
           (group) => (
-            <fieldset className="mt-7" key={group}>
-              <legend className="text-lg font-bold">{group}</legend>
-              <div className="mt-3 space-y-3">
+            <fieldset className="mt-8" key={group}>
+              <legend className="text-lg font-extrabold text-ink">{group}</legend>
+              <div className="mt-3 space-y-2">
                 {CHECKLIST_TASKS.filter((t) => t.group === group).map(
                   (task) => (
                     <div
-                      className="flex items-start gap-3 rounded-xl bg-slate-50 p-4"
+                      className="flex items-start gap-3 rounded-2xl bg-brand-mist p-4"
                       key={task.id}
                     >
                       <input
                         id={"check-" + task.id}
                         type="checkbox"
-                        className="mt-1 h-5 w-5 shrink-0 accent-teal-700"
+                        className="mt-1 h-5 w-5 shrink-0 accent-brand-tealDeep"
                         checked={done.includes(task.id)}
                         onChange={(e) => {
                           setDone((current) =>
@@ -134,7 +135,7 @@ export function MovingChecklist() {
                           });
                         }}
                       />
-                      <div>
+                      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4">
                         <label
                           className={
                             "cursor-pointer leading-7 " +
@@ -153,7 +154,7 @@ export function MovingChecklist() {
                         )}
                         {"href" in task && (
                           <Link
-                            className="mt-1 inline-block py-1 text-sm font-semibold text-teal-700 underline"
+                            className="text-link inline-block py-1 text-sm"
                             href={task.href}
                           >
                             Open tool
@@ -167,15 +168,15 @@ export function MovingChecklist() {
             </fieldset>
           ),
         )}
-        <div className="mt-6 flex flex-wrap gap-4">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           <button
             onClick={exportList}
-            className="min-h-11 rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white"
+            className="btn-dark"
           >
             Export checklist
           </button>
           <button
-            className="min-h-11 px-3 text-sm underline"
+            className="text-link min-h-11 px-3"
             onClick={() => {
               setDate("");
               setDone([]);
@@ -192,6 +193,7 @@ export function MovingChecklist() {
             Browser saving is unavailable. Export your checklist to keep a copy.
           </p>
         )}
+      </div>
       </div>
     </section>
   );

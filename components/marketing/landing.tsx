@@ -23,7 +23,7 @@ export function LandingHero({
   quoteSource: string;
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-[linear-gradient(160deg,#fff8ec_0%,#ffffff_45%,#eaf3fb_100%)]">
+    <section className="hero-wash relative isolate overflow-hidden">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-32 -top-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-brand-teal/15 blur-3xl"
@@ -32,7 +32,7 @@ export function LandingHero({
         <div className="min-w-0">
           <Breadcrumbs items={crumbs} />
           <p className="eyebrow mt-6">{eyebrow}</p>
-          <h1 className="display-1 mt-3 !text-[clamp(2.2rem,5vw,3.8rem)]">{title}</h1>
+          <h1 className="page-title mt-3">{title}</h1>
           <div className="mt-6 max-w-2xl space-y-4">
             {intro.map((paragraph) => (
               <p key={paragraph} className="lede">
@@ -139,7 +139,7 @@ export function MoverList({
   emptyCopy: ReactNode;
 }) {
   return (
-    <section className="bg-[#f6f8fb] py-14 sm:py-20">
+    <section className="bg-brand-mist py-14 sm:py-20">
       <div className="marketing-shell">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

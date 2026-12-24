@@ -116,7 +116,7 @@ export function CleanerLeadTrendsCard({ leads, loading = false }: { leads: Clean
     <section className="mt-5 rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="cleaner-trends-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-brandBlue">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-brand-blue">
             <BarChart3 className="h-5 w-5" />
           </span>
           <div>
@@ -131,7 +131,7 @@ export function CleanerLeadTrendsCard({ leads, loading = false }: { leads: Clean
               type="button"
               aria-pressed={range === days}
               onClick={() => setRange(days)}
-              className={`min-h-9 rounded-lg px-3 text-xs font-bold transition ${range === days ? "bg-white text-brandBlue shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
+              className={`min-h-9 rounded-lg px-3 text-xs font-bold transition ${range === days ? "bg-white text-brand-blue shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
             >
               {days} {t("cleanerDashboard.days")}
             </button>

@@ -46,38 +46,33 @@ export default async function ReviewSubmittedPage({
 
   return (
     <SiteShell>
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eef6fc_0%,#ffffff_100%)] py-16 sm:py-24">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-[10%] top-16 h-52 w-52 rounded-full bg-sky-200/60 blur-3xl" />
-          <div className="absolute right-[9%] top-20 h-56 w-56 rounded-full bg-emerald-100/70 blur-3xl" />
-        </div>
-
-        <div className="container-shell relative">
-          <div className="mx-auto max-w-3xl overflow-hidden rounded-[34px] border border-slate-200 bg-white p-8 text-center shadow-[0_30px_80px_-42px_rgba(15,23,42,0.3)] sm:p-12">
-            <div className={`mx-auto flex h-18 w-18 items-center justify-center rounded-[26px] ${statusConfig.iconTone}`}>
-              <Icon className="h-9 w-9" />
+      <section className="hero-wash py-16 sm:py-24">
+        <div className="marketing-shell">
+          <div className="panel mx-auto max-w-3xl text-center shadow-lift sm:p-12">
+            <div className={`mx-auto grid h-16 w-16 place-items-center rounded-2xl ${statusConfig.iconTone}`}>
+              <Icon aria-hidden="true" className="h-8 w-8" />
             </div>
-            <p className={`mt-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] ${statusConfig.badgeTone}`}>
+            <p className={`mt-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusConfig.badgeTone}`}>
               <ShieldCheck className="h-4 w-4" />
               {statusConfig.badgeLabel}
             </p>
-            <h1 className="mt-5 text-[clamp(2.2rem,6vw,4rem)] font-black leading-[0.94] tracking-[-0.06em] text-slate-950">
+            <h1 className="page-title mt-5">
               {statusConfig.title}
             </h1>
-            <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+            <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-600">
               {statusConfig.body}
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <Link
                 href="/movers"
-                className="inline-flex min-h-[50px] items-center justify-center rounded-2xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:translate-y-[-1px]"
+                className="btn-dark"
               >
                 Browse movers
               </Link>
               <Link
                 href="/quote"
-                className="inline-flex min-h-[50px] items-center justify-center rounded-2xl border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="btn-ghost"
               >
                 Request another quote
               </Link>

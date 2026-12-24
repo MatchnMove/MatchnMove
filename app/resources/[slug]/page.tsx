@@ -114,8 +114,9 @@ export default async function MovingResourcePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      {slug === "moving-house-checklist" && <MovingChecklist />}
-      <ResourceArticle resource={resource} />
+      <ResourceArticle resource={resource}>
+        {slug === "moving-house-checklist" ? <MovingChecklist /> : null}
+      </ResourceArticle>
     </SiteShell>
   );
 }

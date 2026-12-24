@@ -42,18 +42,18 @@ export function CustomerRequestActions() {
     }
   }
   return (
-    <section className="mt-8 rounded-2xl border border-slate-200 p-6">
-      <h2 className="text-2xl font-bold">Need to correct something?</h2>
+    <section className="panel mt-4">
+      <h2 className="panel-title">Need to correct something?</h2>
       <p className="mt-3 text-sm leading-6 text-slate-600">
         Send a correction for support review. A provider who has already
         accessed your enquiry may need the updated details directly.
       </p>
-      <label className="mt-4 block font-semibold">
+      <label className="field-label mt-5">
         Correction or enquiry
         <textarea
           maxLength={2000}
           minLength={10}
-          className="mt-2 min-h-28 w-full rounded-xl border border-slate-300 p-3 font-normal"
+          className="field mt-2 min-h-28 font-normal"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
@@ -61,7 +61,7 @@ export function CustomerRequestActions() {
       <button
         disabled={busy || message.trim().length < 10}
         onClick={() => void support()}
-        className="mt-4 rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white disabled:opacity-50"
+        className="btn-dark mt-4"
       >
         {busy ? "Saving..." : "Send to support"}
       </button>
@@ -69,7 +69,7 @@ export function CustomerRequestActions() {
         {status}
       </p>
       <div className="mt-6 border-t border-slate-200 pt-5">
-        <h3 className="font-semibold">Return to your request</h3>
+        <h3 className="text-lg font-extrabold text-ink">Return to your request</h3>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           This browser can view your request for 30 days. A private link lets
           you return from another device. Anyone with it can view your request,
@@ -77,7 +77,7 @@ export function CustomerRequestActions() {
         </p>
         <button
           onClick={() => void access()}
-          className="mt-3 min-h-11 text-teal-700 underline"
+          className="text-link mt-3 min-h-11"
         >
           Create a private return link
         </button>
@@ -88,7 +88,7 @@ export function CustomerRequestActions() {
               readOnly
               value={link}
               onFocus={(e) => e.target.select()}
-              className="mt-2 w-full rounded-xl border border-slate-300 p-3"
+              className="field mt-2"
             />
           </label>
         )}

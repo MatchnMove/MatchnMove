@@ -147,19 +147,12 @@ export function MovingCostCalculator() {
   }
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-      <div className="min-w-0 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <div className="panel min-w-0 shadow-lift">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-sky-50 p-3 text-sky-700">
-            <Calculator className="h-6 w-6" />
-          </div>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">
-              Build your estimate
-            </p>
-            <h2 className="mt-1 text-2xl font-black tracking-[-0.04em] text-slate-950">
-              Tell us about the move
-            </h2>
-          </div>
+          <span className="icon-tile">
+            <Calculator aria-hidden="true" className="h-6 w-6" />
+          </span>
+          <h2 className="panel-title">Tell us about the move</h2>
         </div>
 
         <div className="mt-7 grid gap-5 sm:grid-cols-2">
@@ -204,7 +197,7 @@ export function MovingCostCalculator() {
         </div>
 
         <fieldset className="mt-7">
-          <legend className="text-sm font-bold text-slate-900">
+          <legend className="field-label">
             Possible extras
           </legend>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -236,14 +229,14 @@ export function MovingCostCalculator() {
         </fieldset>
       </div>
 
-      <aside className="rounded-[28px] bg-[linear-gradient(145deg,#0f172a,#17324f)] p-6 text-white shadow-[0_28px_70px_-42px_rgba(15,23,42,0.75)] lg:sticky lg:top-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">
+      <aside className="rounded-3xl bg-ink p-6 text-white shadow-lift sm:p-8 lg:sticky lg:top-24">
+        <p className="text-sm font-bold uppercase tracking-[0.14em] text-brand-orange">
           Indicative planning range
         </p>
-        <p className="mt-4 text-[clamp(2.3rem,8vw,3.7rem)] font-black tracking-[-0.06em] text-white">
+        <p className="mt-4 text-[clamp(2.3rem,8vw,3.7rem)] font-extrabold leading-tight tracking-[-0.04em] tabular-nums text-white">
           {currency.format(estimate.low)}
         </p>
-        <p className="text-xl font-bold text-sky-100">
+        <p className="text-xl font-bold tabular-nums text-slate-200">
           to {currency.format(estimate.high)}
         </p>
         <p className="mt-4 text-sm leading-7 text-slate-300">
@@ -251,9 +244,9 @@ export function MovingCostCalculator() {
           inventory, exact distance, property access, mover availability,
           storage needs, insurance choice, or required delivery timing.
         </p>
-        <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+        <div className="mt-5 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
           <div className="flex items-start gap-3">
-            <Info className="mt-1 h-5 w-5 shrink-0 text-sky-200" />
+            <Info className="mt-1 h-5 w-5 shrink-0 text-brand-orange" />
             <p className="text-sm leading-6 text-slate-200">
               For budgeting, consider keeping another 15% to 25% available until
               you have a complete written quote.
@@ -264,13 +257,13 @@ export function MovingCostCalculator() {
           type="button"
           disabled={transferring}
           onClick={() => void transfer()}
-          className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 font-semibold text-slate-950"
+          className="btn-primary mt-6 w-full"
         >
           {transferring ? "Saving..." : "Get real quotes for my move"}
           <ArrowRight className="h-4 w-4" />
         </button>
         {transferError && (
-          <p role="alert" className="mt-3 text-sm text-red-700">
+          <p role="alert" className="notice notice-error mt-3">
             {transferError}
           </p>
         )}
@@ -300,7 +293,7 @@ function CalculatorSelect({
 }) {
   return (
     <label htmlFor={id} className={disabled ? "opacity-55" : ""}>
-      <span className="mb-2 block text-sm font-bold text-slate-900">
+      <span className="field-label mb-2">
         {label}
       </span>
       <select
@@ -308,7 +301,7 @@ function CalculatorSelect({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-[52px] min-w-0 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed"
+        className="field min-w-0 font-medium"
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
@@ -332,7 +325,7 @@ function CalculatorCheck({
   detail: string;
 }) {
   return (
-    <label className="flex cursor-pointer gap-3 rounded-[20px] border border-slate-200 bg-slate-50 p-4 transition hover:border-sky-300">
+    <label className="flex cursor-pointer gap-3 rounded-2xl border border-slate-200 p-4 transition focus-within:ring-4 focus-within:ring-brand-teal/20 hover:border-brand-teal/60 has-[:checked]:border-brand-teal has-[:checked]:bg-[#eef6f5]">
       <input
         type="checkbox"
         checked={checked}
@@ -343,15 +336,15 @@ function CalculatorCheck({
         aria-hidden="true"
         className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${
           checked
-            ? "border-emerald-600 bg-emerald-600 text-white"
+            ? "border-brand-teal bg-brand-teal text-white"
             : "border-slate-300 bg-white text-transparent"
         }`}
       >
         <CheckCircle2 className="h-4 w-4" />
       </span>
       <span>
-        <span className="block font-semibold text-slate-900">{label}</span>
-        <span className="mt-1 block text-sm leading-6 text-slate-500">
+        <span className="block font-bold text-ink">{label}</span>
+        <span className="mt-1 block text-sm leading-6 text-slate-600">
           {detail}
         </span>
       </span>

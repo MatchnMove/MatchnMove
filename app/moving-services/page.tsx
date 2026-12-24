@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { Breadcrumbs, CtaBand } from "@/components/marketing/blocks";
+import { CtaBand, PageHero } from "@/components/marketing/blocks";
 import { MOVING_SERVICES } from "@/lib/moving-services";
 import { createPageMetadata } from "@/lib/seo";
 
@@ -15,23 +15,14 @@ export const metadata = createPageMetadata({
 export default function MovingServicesIndex() {
   return (
     <SiteShell>
-      <section className="bg-[linear-gradient(160deg,#fff8ec_0%,#ffffff_45%,#eaf3fb_100%)]">
-        <div className="marketing-shell py-12 sm:py-16">
-          <Breadcrumbs
-            items={[
-              { name: "Home", href: "/" },
-              { name: "Services", href: "/moving-services" },
-            ]}
-          />
-          <h1 className="display-1 mt-6 max-w-4xl !text-[clamp(2.2rem,5vw,3.8rem)]">
-            Moving services you can compare quotes for
-          </h1>
-          <p className="lede mt-5 max-w-2xl">
-            Whatever you are moving, describe it once and compare prices from New Zealand moving companies that
-            cover your route.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        crumbs={[
+          { name: "Home", href: "/" },
+          { name: "Services", href: "/moving-services" },
+        ]}
+        title="Moving services you can compare quotes for"
+        copy="Whatever you are moving, describe it once and compare prices from New Zealand moving companies that cover your route."
+      />
       <section className="bg-white py-14 sm:py-20">
         <div className="marketing-shell">
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
