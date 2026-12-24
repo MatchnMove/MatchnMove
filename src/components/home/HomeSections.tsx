@@ -112,7 +112,7 @@ const serviceIcons: Record<string, typeof HomeIcon> = {
 
 export function ServicesGrid() {
   return (
-    <section className="bg-[#f6f8fb] py-16 sm:py-24" aria-labelledby="services-title">
+    <section className="bg-brand-mist py-16 sm:py-24" aria-labelledby="services-title">
       <div className="marketing-shell">
         <SectionHeader
           id="services-title"
@@ -267,7 +267,7 @@ export function PartnerBand() {
   return (
     <section className="bg-white pb-16 sm:pb-24" aria-labelledby="partner-title">
       <div className="marketing-shell">
-        <div className="grid gap-6 rounded-[32px] border border-slate-200 bg-[#f6f8fb] p-6 sm:p-10 md:grid-cols-[1.4fr_1fr] md:items-center">
+        <div className="grid gap-6 rounded-[32px] border border-slate-200 bg-brand-mist p-6 sm:p-10 md:grid-cols-[1.4fr_1fr] md:items-center">
           <div>
             <p className="eyebrow">For moving &amp; cleaning companies</p>
             <h2 id="partner-title" className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">

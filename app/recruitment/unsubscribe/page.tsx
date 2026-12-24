@@ -44,10 +44,10 @@ export default async function UnsubscribePage({
   }
   const done = ((await searchParams) as { done?: string }).done;
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
-      <section className="max-w-lg rounded-3xl bg-white p-8 shadow-sm">
-        <p className="font-bold text-teal-700">Match &apos;n Move</p>
-        <h1 className="my-4 text-2xl font-bold">
+    <main className="hero-wash flex min-h-screen items-center justify-center p-6 leading-7 text-slate-600">
+      <section className="panel max-w-lg shadow-lift">
+        <p className="eyebrow">Match &apos;n Move</p>
+        <h1 className="panel-title my-4">
           Recruitment email preferences
         </h1>
         {done ? (
@@ -58,7 +58,7 @@ export default async function UnsubscribePage({
               Stop future recruitment invitations to this email address. No
               sign-in is required.
             </p>
-            <button className="rounded-xl bg-slate-950 px-5 py-3 font-bold text-white">
+            <button className="btn-dark">
               Unsubscribe
             </button>
           </form>

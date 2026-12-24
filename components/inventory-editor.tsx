@@ -47,8 +47,8 @@ export function InventoryEditor({
     ]);
   }
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 sm:p-6">
-      <h2 className="text-xl font-bold">
+    <section className="rounded-3xl border border-slate-200 bg-white p-5 text-ink sm:p-8">
+      <h2 className="panel-title">
         {catalogue
           ? "Build your moving inventory"
           : "Additional inventory & custom items"}
@@ -58,10 +58,10 @@ export function InventoryEditor({
         items. This list helps a mover assess the job; it is not a measured
         volume estimate.
       </p>
-      <label className="mt-4 block text-sm font-semibold">
+      <label className="field-label mt-6">
         Room
         <select
-          className="mt-2 block min-h-11 w-full rounded-xl border border-slate-300 p-3"
+          className="field mt-2 block font-medium"
           value={room}
           onChange={(e) => setRoom(e.target.value as InventoryItem["room"])}
         >
@@ -75,7 +75,7 @@ export function InventoryEditor({
           {INVENTORY_ITEMS.filter((i) => i[2] === room).map(
             ([id, label, category]) => (
               <label
-                className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm"
+                className="flex items-center justify-between gap-3 rounded-2xl bg-brand-mist py-2 pl-4 pr-2 text-sm font-medium"
                 key={id}
               >
                 {label}
@@ -84,7 +84,7 @@ export function InventoryEditor({
                   type="number"
                   min={0}
                   max={200}
-                  className="min-h-11 w-20 rounded-lg border border-slate-300 p-2"
+                  className="min-h-11 w-20 rounded-xl border-[1.5px] border-[#dbe3ee] bg-white p-2 text-center text-base font-bold tabular-nums"
                   value={value.find((i) => i.id === id)?.quantity ?? 0}
                   onChange={(e) =>
                     quantity(id, label, category, Number(e.target.value))
@@ -96,11 +96,11 @@ export function InventoryEditor({
         </div>
       )}
       <div className="mt-4 flex flex-wrap gap-3">
-        <label className="min-w-0 flex-1 text-sm font-semibold">
+        <label className="field-label min-w-0 flex-1">
           Custom item
           <input
             maxLength={100}
-            className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 p-3"
+            className="field mt-2 font-normal"
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             placeholder="e.g. large outdoor table"
@@ -108,7 +108,7 @@ export function InventoryEditor({
         </label>
         <button
           type="button"
-          className="self-end rounded-xl bg-slate-950 px-5 py-3 font-semibold text-white"
+          className="btn-dark self-end"
           onClick={() => {
             if (!custom.trim()) return;
             if (value.length >= 100) {
@@ -130,14 +130,14 @@ export function InventoryEditor({
       )}
       {value.length > 0 && (
         <div className="mt-5 space-y-3">
-          <h3 className="font-semibold">
+          <h3 className="text-lg font-extrabold">
             Your inventory &middot; {value.reduce((n, i) => n + i.quantity, 0)}{" "}
             items
           </h3>
           {value.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-slate-200 p-3"
+              className="rounded-2xl border border-slate-200 p-4"
             >
               <div className="flex flex-wrap items-center gap-3">
                 <p className="min-w-0 flex-1 text-sm font-semibold">
@@ -145,7 +145,7 @@ export function InventoryEditor({
                 </p>
                 <input
                   aria-label={item.label + " quantity"}
-                  className="min-h-11 w-20 rounded-lg border border-slate-300 p-2"
+                  className="min-h-11 w-20 rounded-xl border-[1.5px] border-[#dbe3ee] bg-white p-2 text-center text-base font-bold tabular-nums"
                   type="number"
                   min={1}
                   max={200}
@@ -173,7 +173,7 @@ export function InventoryEditor({
                 Notes (optional)
                 <input
                   maxLength={400}
-                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 p-2 text-sm"
+                  className="field mt-1 min-h-11 py-2"
                   value={item.notes}
                   onChange={(e) =>
                     onChange(

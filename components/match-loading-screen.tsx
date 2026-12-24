@@ -7,7 +7,7 @@ type MatchLoadingScreenProps = {
 export function MatchLoadingScreen({ className = "" }: MatchLoadingScreenProps) {
   return (
     <div
-      className={`match-loader-screen fixed inset-0 z-[9999] grid min-h-svh place-items-center overflow-hidden bg-[linear-gradient(135deg,#fff9ef_0%,#f8fbfc_44%,#eaf8fb_100%)] px-5 py-10 text-center text-[#071d3c] ${className}`}
+      className={`match-loader-screen fixed inset-0 z-[9999] grid min-h-svh place-items-center overflow-hidden bg-[linear-gradient(135deg,#fff9ef_0%,#f8fbfc_44%,#eaf8fb_100%)] px-5 py-10 text-center text-ink ${className}`}
       aria-busy="true"
       aria-live="polite"
       role="status"
@@ -30,10 +30,10 @@ export function MatchLoadingScreen({ className = "" }: MatchLoadingScreenProps) 
         </div>
 
         <div className="mt-5 flex flex-col items-center sm:mt-7">
-          <p className="text-[0.72rem] font-black uppercase leading-5 tracking-[0.44em] text-teal-700 sm:text-[0.78rem]">
-            Match &apos;N Move
+          <p className="text-[0.78rem] font-bold uppercase leading-5 tracking-[0.16em] text-brand-tealDeep">
+            Match &apos;n Move
           </p>
-          <h1 className="mt-4 max-w-[12ch] text-[clamp(2.35rem,6vw,4.35rem)] font-black leading-[0.98] tracking-normal text-[#082653] sm:mt-5 sm:max-w-none">
+          <h1 className="mt-4 max-w-[12ch] text-[clamp(2.2rem,5vw,3.8rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink sm:mt-5 sm:max-w-none">
             Getting your move ready
           </h1>
           <p className="mt-5 max-w-[34rem] text-base leading-7 text-slate-500 sm:text-lg sm:leading-8">

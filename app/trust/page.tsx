@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/marketing/blocks";
 import { SiteShell } from "@/components/site-shell";
 import { createPageMetadata } from "@/lib/seo";
 export const metadata = createPageMetadata({
@@ -45,43 +46,68 @@ const sections = [
     "Contact Match 'n Move about incorrect request details, inappropriate reviews, provider information or privacy concerns. Include a request reference where possible. We can review platform records and support enquiries; a provider remains responsible for the services you agree with them.",
   ],
 ];
+const sectionId = (title: string) => title.toLowerCase().replace(/[^a-z]+/g, "-");
 export default function Trust() {
   return (
     <SiteShell>
-      <div className="container-shell max-w-4xl py-12 sm:py-20">
-        <p className="font-semibold text-teal-700">Trust &amp; transparency</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-          Know how Match &apos;n Move works.
-        </h1>
-        <p className="mt-5 text-xl leading-8 text-slate-600">
-          Clear information helps you make a confident choice. Here is what our
-          platform does, what we check and what to ask your provider.
-        </p>
-        <div className="mt-10 space-y-8">
-          {sections.map(([title, text]) => (
-            <section key={title}>
-              <h2 className="text-2xl font-bold text-slate-950">{title}</h2>
-              <p className="mt-3 leading-7 text-slate-600">{text}</p>
-            </section>
-          ))}
+      <PageHero
+        crumbs={[
+          { name: "Home", href: "/" },
+          { name: "Trust & provider checks", href: "/trust" },
+        ]}
+        eyebrow={<>Trust &amp; transparency</>}
+        title={<>Know how Match &apos;n Move works.</>}
+        copy="Clear information helps you make a confident choice. Here is what our platform does, what we check and what to ask your provider."
+      />
+      <section className="bg-white py-14 sm:py-20">
+        <div className="marketing-shell grid gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-16">
+          <nav aria-label="On this page" className="panel-muted hidden lg:sticky lg:top-24 lg:block lg:p-6">
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-slate-500">On this page</p>
+            <ul className="mt-4 space-y-1">
+              {sections.map(([title]) => (
+                <li key={title}>
+                  <a
+                    href={`#${sectionId(title)}`}
+                    className="block py-1.5 font-semibold leading-6 text-slate-700 transition hover:text-brand-tealDeep"
+                  >
+                    {title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div>
+            <div className="divide-y divide-slate-200">
+              {sections.map(([title, text]) => (
+                <section
+                  key={title}
+                  id={sectionId(title)}
+                  className="scroll-mt-20 py-8 first:pt-0 last:pb-0"
+                >
+                  <h2 className="panel-title">{title}</h2>
+                  <p className="mt-3 max-w-3xl leading-8 text-slate-600">{text}</p>
+                </section>
+              ))}
+            </div>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/quote" className="btn-primary">
+                Request quotes
+              </Link>
+              <Link href="/contact" className="btn-ghost">
+                Contact support
+              </Link>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/privacy" className="text-link py-2">
+                Privacy policy
+              </Link>
+              <Link href="/terms" className="text-link py-2">
+                Terms
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="mt-10 flex flex-wrap gap-5 border-t border-slate-200 pt-6">
-          {[
-            ["/contact", "Contact support"],
-            ["/privacy", "Privacy policy"],
-            ["/terms", "Terms"],
-            ["/quote", "Request quotes"],
-          ].map(([href, text]) => (
-            <Link
-              key={href}
-              href={href}
-              className="py-2 font-semibold text-teal-700 underline"
-            >
-              {text}
-            </Link>
-          ))}
-        </div>
-      </div>
+      </section>
     </SiteShell>
   );
 }

@@ -549,7 +549,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Nav />
-      <main id="main-content">{children}</main>
+      <main id="main-content" className="bg-white">{children}</main>
       <Footer />
     </>
   );

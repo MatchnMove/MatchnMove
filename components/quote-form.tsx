@@ -9,6 +9,7 @@ import {
   BedDouble,
   BedSingle,
   CalendarDays,
+  Check,
   ChevronLeft,
   ChevronRight,
   Info,
@@ -182,14 +183,10 @@ const monthNames = [
 ] as const;
 const dayLabels = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
 
-const fieldClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-slate-800 placeholder:text-slate-400 shadow-sm transition-colors duration-150 focus:border-brandBlue/60 focus:ring-4 focus:ring-brandBlue/15 focus:outline-none";
-const selectClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-slate-800 shadow-sm transition-colors duration-150 focus:border-brandBlue/60 focus:ring-4 focus:ring-brandBlue/15 focus:outline-none";
-const secondaryButtonClass =
-  "inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-50 sm:w-auto";
-const primaryButtonClass =
-  "inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-accentOrange px-6 py-2.5 text-white shadow-[0_8px_20px_-12px_rgba(222,122,58,0.6)] transition-colors duration-150 hover:bg-[#d46f30] sm:w-auto";
+const fieldClass = "field";
+const selectClass = "field";
+const secondaryButtonClass = "btn-ghost w-full sm:w-auto";
+const primaryButtonClass = "btn-primary w-full sm:w-auto";
 
 const propertyOptions: Array<{ label: PropertyType; image: string }> = [
   { label: "Apartment", image: "/images/property/apartment.webp" },
@@ -595,6 +592,17 @@ export function QuoteForm() {
     return "";
   };
 
+  // On long steps the first problem can sit above the visible part of the page.
+  const showFirstError = () => {
+    window.setTimeout(() => {
+      const message = formCardRef.current?.querySelector<HTMLElement>(".text-red-600");
+      if (!message) return;
+      const { top, bottom } = message.getBoundingClientRect();
+      if (top >= 88 && bottom <= window.innerHeight) return;
+      window.scrollTo({ top: Math.max(0, top + window.scrollY - 220), behavior: "smooth" });
+    }, 50);
+  };
+
   const validateStep = (targetStep: number) => {
     const nextErrors: Errors = {};
 
@@ -663,7 +671,9 @@ export function QuoteForm() {
     }
 
     setErrors((prev) => ({ ...prev, ...nextErrors }));
-    return Object.keys(nextErrors).length === 0;
+    const valid = Object.keys(nextErrors).length === 0;
+    if (!valid) showFirstError();
+    return valid;
   };
 
   const goNext = () => {
@@ -991,7 +1001,8 @@ export function QuoteForm() {
       const target = formCardRef.current;
       if (!target) return;
 
-      const top = target.getBoundingClientRect().top + window.scrollY - 16;
+      // Leave room for the sticky site header so the progress bar stays visible.
+      const top = target.getBoundingClientRect().top + window.scrollY - 88;
       window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     });
   };
@@ -1133,7 +1144,8 @@ export function QuoteForm() {
           <button
             key={label}
             type="button"
-            className={`rounded-xl border p-2.5 text-center transition sm:p-5 ${active ? "border-brandBlue bg-blue-50" : "border-slate-300 bg-white hover:border-slate-400"}`}
+            aria-pressed={active}
+            className={`rounded-2xl border-[1.5px] p-2.5 text-center transition sm:p-5 ${active ? "border-brand-teal bg-[#eef6f5]" : "border-[#dbe3ee] bg-white hover:border-[#c3cfdf]"}`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelect(label)}
           >
@@ -1144,7 +1156,7 @@ export function QuoteForm() {
               height={96}
               className={imageClass}
             />
-            <span className="mt-1.5 block text-xs font-medium text-slate-700 sm:mt-2 sm:text-sm">
+            <span className="mt-1.5 block text-sm font-bold text-ink sm:mt-2">
               {t(`quote.property.${label.toLowerCase()}`)}
             </span>
           </button>
@@ -1163,13 +1175,14 @@ export function QuoteForm() {
     error?: string;
   }) => (
     <div>
-      <p className="mb-2 text-sm font-medium">{t("quote.field.bedrooms")}</p>
+      <p className="field-label mb-2">{t("quote.field.bedrooms")}</p>
       <div className="flex flex-wrap gap-2">
         {bedroomOptions.map((b) => (
           <button
             key={b}
             type="button"
-            className={`min-h-[42px] min-w-12 rounded-full border px-4 py-2 text-sm ${value === b ? "border-brandBlue bg-blue-50 text-brandBlue" : "border-slate-300 bg-white text-slate-700"}`}
+            aria-pressed={value === b}
+            className={`min-h-11 min-w-12 rounded-full border-[1.5px] px-4 py-2 text-base font-bold transition ${value === b ? "border-brand-teal bg-[#eef6f5] text-ink" : "border-[#dbe3ee] bg-white text-slate-600 hover:border-[#c3cfdf]"}`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelect(b)}
           >
@@ -1182,19 +1195,17 @@ export function QuoteForm() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-[#101b34] to-[#0f2747] py-8 sm:py-12">
-      <div className="container-shell relative text-white">
-        <div className="mb-5 max-w-3xl sm:mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200">
-            {t("quote.eyebrow")}
-          </p>
-          <h1 className="mt-2 max-w-2xl text-2xl font-black leading-tight text-white sm:text-4xl">
+    <div className="hero-wash min-h-screen py-8 text-ink sm:py-12">
+      <div className="marketing-shell relative">
+        <div className="mb-6 max-w-3xl sm:mb-8">
+          <p className="eyebrow">{t("quote.eyebrow")}</p>
+          <h1 className="mt-3 max-w-2xl text-[clamp(1.75rem,3.6vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink [text-wrap:balance]">
             {t("quote.title")}
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-200 sm:text-base">
+          <p className="mt-3 max-w-2xl leading-7 text-slate-600">
             {t("quote.intro")}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5">
             {(cleaningSelected
               ? [
                   t("quote.trust.free"),
@@ -1207,54 +1218,27 @@ export function QuoteForm() {
                   t("quote.trust.noObligation"),
                 ]
             ).map((note) => (
-              <span
-                key={note}
-                className="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100"
-              >
+              <li key={note} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700">
+                <Check aria-hidden="true" className="h-4 w-4 text-brand-teal" strokeWidth={2.6} />
                 {note}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
         {cleaningIntent && (
-          <p className="mb-4 max-w-3xl rounded-xl border border-teal-300/30 bg-teal-950 p-4 text-teal-50">
+          <p className="notice notice-info mb-5 max-w-3xl">
             Moving &amp; cleaning: start with your moving details, then choose
             optional cleaning in step 3. Cleaning is only requested if you
             select it.
           </p>
         )}
-        <div className="mb-4 max-w-3xl rounded-xl bg-white p-4 text-slate-800">
-          <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              disabled={!draftReady || savingDraft}
-              onClick={() => void saveDraft()}
-              className="min-h-11 font-semibold text-teal-700 underline disabled:opacity-50"
-            >
-              {savingDraft ? "Saving..." : "Save progress for 7 days"}
-            </button>
-            <button
-              type="button"
-              disabled={savingDraft}
-              onClick={() => void saveDraft(true)}
-              className="min-h-11 text-sm underline"
-            >
-              Clear saved progress
-            </button>
-          </div>
-          <p className="text-xs leading-6 text-slate-600">
-            Save securely for up to 7 days, then return using this browser to finish.
-          </p>
-          <p className="text-sm" role="status">
-            {draftMessage}
-          </p>
-        </div>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8">
         <div
           ref={formCardRef}
-          className="max-w-3xl rounded-[22px] border border-slate-200/80 bg-white p-4 text-slate-900 shadow-[0_20px_45px_-25px_rgba(2,6,23,0.65)] sm:rounded-2xl sm:p-7"
+          className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-5 text-ink shadow-lift sm:p-8"
         >
           <div className="mb-5 sm:mb-7">
-            <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+            <div className="mb-2 flex items-center justify-between text-sm font-bold text-slate-600">
               <span>{t("quote.progress")}</span>
               <span>
                 {steps[step - 1].label} · Step {step} of 3
@@ -1269,26 +1253,26 @@ export function QuoteForm() {
               className="h-2 overflow-hidden rounded-full bg-slate-200"
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brandBlue to-accentOrange transition-[width] duration-300"
-                style={{ width: `${((step - 1) / 2) * 100}%` }}
+                className="h-full rounded-full bg-brand-teal transition-[width] duration-300"
+                style={{ width: `${(step / 3) * 100}%` }}
               />
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {steps.map((item) => (
                 <div key={item.number} className="flex items-start gap-2">
                   <span
-                    className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold transition-colors ${
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition-colors ${
                       step >= item.number
-                        ? "bg-brandBlue text-white"
-                        : "bg-slate-200 text-slate-500"
+                        ? "bg-ink text-white"
+                        : "bg-slate-200 text-slate-600"
                     }`}
                   >
                     {item.number}
                   </span>
                   <span
-                    className={`hidden text-xs sm:block ${step >= item.number ? "text-slate-700" : "text-slate-400"}`}
+                    className={`hidden text-xs sm:block ${step >= item.number ? "text-ink" : "text-slate-500"}`}
                   >
-                    <span className="block font-semibold">{item.label}</span>
+                    <span className="block text-sm font-bold">{item.label}</span>
                     <span className="mt-0.5 block font-normal normal-case tracking-normal">
                       {item.summary}
                     </span>
@@ -1300,14 +1284,14 @@ export function QuoteForm() {
           {step === 3 && (
             <div className="space-y-4">
               <div>
-                <h2 className="text-xl font-semibold">
+                <h2 className="panel-title">
                   {t("quote.contact.title")}
                 </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
+                <p className="mt-1 text-sm leading-6 text-slate-600">
                   {t("quote.contact.support")}
                 </p>
               </div>
-              <p className="rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+              <p className="rounded-2xl bg-brand-mist p-4 text-sm leading-6 text-slate-600">
                 Requesting quotes is free and accepting an offer is optional.
                 Suitable providers may contact you directly by phone or email.
                 Responses depend on coverage and availability. Review what is
@@ -1315,7 +1299,7 @@ export function QuoteForm() {
               </p>
               {(["name", "email", "phone"] as const).map((k) => (
                 <label key={k} className="block">
-                  <span className="mb-1 block text-sm font-medium">
+                  <span className="field-label mb-2">
                     {fieldMeta[k].label}
                   </span>
                   <input
@@ -1342,7 +1326,7 @@ export function QuoteForm() {
               <section
                 className={`rounded-2xl border px-4 py-4 transition-colors sm:px-5 ${
                   cleaningSelected
-                    ? "border-sky-200 bg-sky-50/80"
+                    ? "border-brand-teal/50 bg-[#eef6f5]"
                     : "border-slate-200 bg-white"
                 }`}
                 aria-labelledby={`${cleaningInfoId}-heading`}
@@ -1352,11 +1336,11 @@ export function QuoteForm() {
                     <div className="flex flex-wrap items-center gap-2">
                       <h3
                         id={`${cleaningInfoId}-heading`}
-                        className="text-base font-semibold text-slate-950"
+                        className="text-base font-extrabold text-ink"
                       >
                         Need your old or new place cleaned too?
                       </h3>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-700 shadow-sm">
+                      <span className="rounded-full bg-brand-cream px-2.5 py-0.5 text-xs font-bold text-ink">
                         {t("quote.cleaning.optional")}
                       </span>
                     </div>
@@ -1403,7 +1387,7 @@ export function QuoteForm() {
                           setCleaningInfoPinned(true);
                         }
                       }}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sky-200 bg-white text-sky-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brandBlue/15"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-blue transition hover:border-brand-teal hover:bg-brand-mist"
                     >
                       <Info className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -1417,7 +1401,7 @@ export function QuoteForm() {
                       <div
                         id={cleaningInfoId}
                         role="tooltip"
-                        className="absolute right-0 top-full z-50 mt-2 max-h-[min(24rem,calc(100svh-6rem))] w-[min(22rem,calc(100vw-3rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-950 p-4 text-sm font-normal leading-6 text-slate-100 shadow-[0_20px_45px_-20px_rgba(2,6,23,0.75)]"
+                        className="absolute right-0 top-full z-50 mt-2 max-h-[min(24rem,calc(100svh-6rem))] w-[min(22rem,calc(100vw-3rem))] overflow-y-auto rounded-2xl bg-ink p-4 text-sm font-normal leading-6 text-slate-100 shadow-[0_20px_45px_-20px_rgba(2,6,23,0.75)]"
                       >
                         {t("quote.cleaning.info")}
                       </div>
@@ -1427,7 +1411,7 @@ export function QuoteForm() {
 
                 <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                   <input
-                    className="mt-1 h-4 w-4 rounded border-slate-300 text-brandBlue focus:ring-brandBlue"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-brand-tealDeep"
                     type="checkbox"
                     checked={cleaningSelected}
                     onChange={(event) => {
@@ -1452,10 +1436,10 @@ export function QuoteForm() {
                     }}
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-slate-900">
+                    <span className="block text-sm font-bold text-ink">
                       Also send me cleaning quotes for my selected property
                     </span>
-                    <span className="mt-1 block text-sm leading-6 text-slate-500">
+                    <span className="mt-1 block text-sm leading-6 text-slate-600">
                       {t("quote.cleaning.freeSupport")}
                     </span>
                   </span>
@@ -1480,7 +1464,7 @@ export function QuoteForm() {
                           });
                         }
                       }}
-                      className="inline-flex min-h-10 items-center rounded-xl px-2 text-sm font-semibold text-sky-800 transition hover:bg-white/70 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brandBlue/15"
+                      className="inline-flex min-h-10 items-center rounded-xl px-2 text-sm font-semibold text-brand-tealDeep underline underline-offset-4 transition hover:text-ink"
                     >
                       {cleaningNotesExpanded
                         ? t("quote.cleaning.hideNotes")
@@ -1497,9 +1481,9 @@ export function QuoteForm() {
                       <div className="overflow-hidden">
                         <label
                           id={cleaningNotesId}
-                          className="block rounded-xl border border-sky-100 bg-white p-3"
+                          className="block rounded-2xl bg-white p-3"
                         >
-                          <span className="mb-2 block text-sm font-medium text-slate-800">
+                          <span className="field-label mb-2">
                             {t("quote.cleaning.notesLabel")}
                           </span>
                           <textarea
@@ -1528,9 +1512,9 @@ export function QuoteForm() {
                   </div>
                 ) : null}
               </section>
-              <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+              <label className="flex items-start gap-3 rounded-2xl bg-brand-mist px-4 py-4">
                 <input
-                  className="mt-1 h-4 w-4 rounded border-slate-300 text-brandBlue focus:ring-brandBlue"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-brand-tealDeep"
                   type="checkbox"
                   checked={sharingConsent}
                   onChange={(event) => {
@@ -1539,20 +1523,20 @@ export function QuoteForm() {
                   }}
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-slate-900">
+                  <span className="block text-sm font-bold text-ink">
                     {cleaningSelected
                       ? t("quote.consent.both")
                       : t("quote.consent.movers")}
                   </span>
-                  <span className="mt-1 block text-sm leading-6 text-slate-500">
+                  <span className="mt-1 block text-sm leading-6 text-slate-600">
                     {t("quote.consent.support")}
                   </span>
                 </span>
               </label>
-              <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+              <label className="flex items-start gap-3 rounded-2xl bg-brand-mist px-4 py-4">
                 <input
                   type="checkbox"
-                  className="mt-1 h-4 w-4"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-brand-tealDeep"
                   checked={recruitmentSharingAllowed}
                   onChange={(event) =>
                     setRecruitmentSharingAllowed(event.target.checked)
@@ -1574,9 +1558,9 @@ export function QuoteForm() {
                 </span>
               </label>
               {submitError && (
-                <p className="text-sm text-red-600">{submitError}</p>
+                <p role="alert" className="notice notice-error">{submitError}</p>
               )}
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col-reverse gap-3 sm:flex-row">
                 <button
                   className={secondaryButtonClass}
                   onClick={() => transitionToStep(2)}
@@ -1596,10 +1580,10 @@ export function QuoteForm() {
           {step === 1 && (
             <div className="grid gap-4">
               <div>
-                <h2 className="text-xl font-semibold">
+                <h2 className="panel-title">
                   {t("quote.pickup.title")}
                 </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
+                <p className="mt-1 text-sm leading-6 text-slate-600">
                   {t("quote.pickup.support")}
                 </p>
               </div>
@@ -1620,7 +1604,7 @@ export function QuoteForm() {
               {form.fromPropertyType === "Apartment" && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1 block text-sm font-medium">
+                    <span className="field-label mb-2">
                       {t("quote.field.floor")}
                     </span>
                     <input
@@ -1636,7 +1620,7 @@ export function QuoteForm() {
                     )}
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-sm font-medium">
+                    <span className="field-label mb-2">
                       {t("quote.field.lift")}
                     </span>
                     <select
@@ -1663,7 +1647,7 @@ export function QuoteForm() {
               )}
               {form.fromPropertyType === "Storage" && (
                 <label className="block">
-                  <span className="mb-1 block text-sm font-medium">
+                  <span className="field-label mb-2">
                     {t("quote.field.storageSize")}
                   </span>
                   <select
@@ -1696,13 +1680,13 @@ export function QuoteForm() {
                   applyAddressSuggestion("from", suggestion)
                 }
                 error={errors.fromAddress}
-                labelClassName="mb-1 block text-sm font-medium"
+                labelClassName="field-label mb-2"
               />
               <button
                 type="button"
                 onClick={shareLocation}
                 disabled={locating}
-                className="inline-flex min-h-[42px] w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-[1.5px] border-[#dbe3ee] bg-white px-4 py-2 text-sm font-bold text-ink transition hover:border-ink disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
               >
                 {locating
                   ? t("quote.location.detecting")
@@ -1719,21 +1703,21 @@ export function QuoteForm() {
           {step === 2 && (
             <div className="grid gap-4">
               <div>
-                <h2 className="text-xl font-semibold">
+                <h2 className="panel-title">
                   {t("quote.destination.title")}
                 </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
+                <p className="mt-1 text-sm leading-6 text-slate-600">
                   {t("quote.destination.support")}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <p className="text-sm font-medium">
+              <div className="rounded-2xl bg-brand-mist p-4">
+                <p className="font-bold">
                   {t("quote.destination.knownProperty")}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:flex">
                   <button
                     type="button"
-                    className={`min-h-[42px] rounded-xl px-4 py-2 text-sm ${extra.toKnownPropertyType === "yes" ? "bg-brandBlue text-white" : "bg-white text-slate-700 border border-slate-300"}`}
+                    className={`min-h-11 rounded-xl border-[1.5px] px-5 py-2 text-sm font-bold transition ${extra.toKnownPropertyType === "yes" ? "border-ink bg-ink text-white" : "border-[#dbe3ee] bg-white text-ink hover:border-ink"}`}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
                       updateExtra("toKnownPropertyType", "yes");
@@ -1745,7 +1729,7 @@ export function QuoteForm() {
                   </button>
                   <button
                     type="button"
-                    className={`min-h-[42px] rounded-xl px-4 py-2 text-sm ${extra.toKnownPropertyType === "no" ? "bg-brandBlue text-white" : "bg-white text-slate-700 border border-slate-300"}`}
+                    className={`min-h-11 rounded-xl border-[1.5px] px-5 py-2 text-sm font-bold transition ${extra.toKnownPropertyType === "no" ? "border-ink bg-ink text-white" : "border-[#dbe3ee] bg-white text-ink hover:border-ink"}`}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
                       updateExtra("toKnownPropertyType", "no");
@@ -1781,7 +1765,7 @@ export function QuoteForm() {
                       />
                       <div className="grid gap-4 sm:grid-cols-2">
                         <label className="block">
-                          <span className="mb-1 block text-sm font-medium">
+                          <span className="field-label mb-2">
                             {t("quote.field.floor")}
                           </span>
                           <input
@@ -1801,7 +1785,7 @@ export function QuoteForm() {
                           )}
                         </label>
                         <label className="block">
-                          <span className="mb-1 block text-sm font-medium">
+                          <span className="field-label mb-2">
                             {t("quote.field.lift")}
                           </span>
                           <select
@@ -1836,7 +1820,7 @@ export function QuoteForm() {
                   )}
                   {form.toPropertyType === "Storage" && (
                     <label className="block">
-                      <span className="mb-1 block text-sm font-medium">
+                      <span className="field-label mb-2">
                         {t("quote.field.storageSize")}
                       </span>
                       <select
@@ -1871,23 +1855,23 @@ export function QuoteForm() {
                   applyAddressSuggestion("to", suggestion)
                 }
                 error={errors.toAddress}
-                labelClassName="mb-1 block text-sm font-medium"
+                labelClassName="field-label mb-2"
               />
               <p className="text-xs leading-5 text-slate-500">
                 {t("quote.destination.addressSupport")}
               </p>
               <div className="block">
-                <span className="mb-1 block text-sm font-medium">
+                <span className="field-label mb-2">
                   {fieldMeta.moveDate.label}
                 </span>
                 <div className="relative" ref={datePickerRef}>
                   <button
                     type="button"
                     onClick={openDatePicker}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-white px-3 py-2.5 text-left shadow-sm transition-colors duration-150 hover:border-slate-300 ${errors.moveDate ? "border-red-500" : "border-slate-200"}`}
+                    className={`field flex items-center justify-between gap-3 text-left ${errors.moveDate ? "border-red-500" : ""}`}
                   >
                     <span className="inline-flex items-center gap-2 text-slate-700">
-                      <CalendarDays className="h-4 w-4 text-brandBlue" />
+                      <CalendarDays className="h-4 w-4 text-brand-blue" />
                       <span
                         className={
                           form.moveDate ? "text-slate-800" : "text-slate-500"
@@ -1896,7 +1880,7 @@ export function QuoteForm() {
                         {formatDateLabel(form.moveDate)}
                       </span>
                     </span>
-                    <span className="rounded-full bg-brandBlue/10 px-2 py-0.5 text-xs font-semibold text-brandBlue">
+                    <span className="text-sm font-bold text-brand-tealDeep">
                       {form.moveDate
                         ? t("quote.date.change")
                         : t("quote.date.pick")}
@@ -1910,7 +1894,7 @@ export function QuoteForm() {
                       <div className="mb-2 flex items-center justify-between">
                         <button
                           type="button"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
                           aria-label="Previous month"
                           onClick={() => changeCalendarMonth(-1)}
                         >
@@ -1949,7 +1933,7 @@ export function QuoteForm() {
                         </div>
                         <button
                           type="button"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
                           aria-label="Next month"
                           onClick={() => changeCalendarMonth(1)}
                         >
@@ -1975,9 +1959,9 @@ export function QuoteForm() {
                               type="button"
                               disabled={cell.disabled}
                               onClick={() => setDraftMoveDate(cell.iso)}
-                              className={`h-8 rounded-lg text-sm transition ${
+                              className={`h-10 rounded-lg text-sm font-medium transition ${
                                 selected
-                                  ? "bg-brandBlue text-white shadow-sm"
+                                  ? "bg-ink text-white"
                                   : cell.inMonth
                                     ? "text-slate-700 hover:bg-slate-100"
                                     : "text-slate-300"
@@ -2013,7 +1997,7 @@ export function QuoteForm() {
                           </button>
                           <button
                             type="button"
-                            className="rounded-lg bg-brandBlue px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brandBlue/90"
+                            className="min-h-10 rounded-lg bg-ink px-4 py-1.5 text-sm font-bold text-white transition hover:bg-ink-700"
                             onClick={() => {
                               closeDatePicker();
                               update("moveDate", draftMoveDate);
@@ -2035,14 +2019,14 @@ export function QuoteForm() {
                   </span>
                 )}
               </div>
-              <div className="rounded-lg border border-slate-200 p-4">
+              <div className="rounded-2xl border border-slate-200 p-4">
                 <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span className="text-sm font-medium">
+                  <span className="font-bold">
                     {t("quote.field.items")}
                   </span>
                   <button
                     type="button"
-                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm text-slate-700 sm:w-auto"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border-[1.5px] border-[#dbe3ee] px-4 py-1.5 text-sm font-bold text-ink transition hover:border-ink sm:w-auto"
                     onClick={() => setShowItemsPicker((v) => !v)}
                   >
                     <Plus className="h-4 w-4" />
@@ -2050,13 +2034,13 @@ export function QuoteForm() {
                   </button>
                 </div>
                 <textarea
-                  className={`min-h-24 w-full rounded-xl border p-3 shadow-sm transition-colors duration-150 focus:ring-4 focus:outline-none ${errors.movingWhat ? "border-red-500 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-brandBlue/60 focus:ring-brandBlue/15"}`}
+                  className={`field min-h-24 ${errors.movingWhat ? "border-red-500 focus:border-red-400 focus:ring-red-100" : ""}`}
                   placeholder={t("quote.placeholder.items")}
                   value={form.movingWhat}
                   onChange={(e) => update("movingWhat", e.target.value)}
                 />
                 {showItemsPicker && (
-                  <div className="mt-3 rounded border border-slate-200 bg-slate-50 p-3">
+                  <div className="mt-3 rounded-2xl bg-brand-mist p-3 sm:p-4">
                     <p className="mb-3 text-xs text-slate-500">
                       {t("quote.items.quantityHelp", { max: MAX_ITEM_QTY })}
                     </p>
@@ -2066,7 +2050,7 @@ export function QuoteForm() {
                         return (
                           <div key={room} className="mb-4 last:mb-0">
                             <p className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
-                              <RoomIcon className="h-4 w-4 text-brandBlue" />
+                              <RoomIcon className="h-4 w-4 text-brand-blue" />
                               {room}
                             </p>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -2078,22 +2062,22 @@ export function QuoteForm() {
                                   return (
                                     <div
                                       key={item.id}
-                                      className="rounded border border-slate-200 bg-white p-2.5"
+                                      className="rounded-xl border border-slate-200 bg-white p-2.5"
                                     >
                                       <div className="flex items-center justify-between gap-2">
                                         <div className="flex min-w-0 items-center gap-2">
-                                          <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-slate-100">
-                                            <ItemIcon className="h-4 w-4 text-brandBlue" />
+                                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-sky">
+                                            <ItemIcon className="h-4 w-4 text-brand-blue" />
                                           </span>
                                           <span className="truncate text-sm text-slate-700">
                                             {item.label}
                                           </span>
                                         </div>
                                         {qty > 0 ? (
-                                          <div className="inline-flex items-center overflow-hidden rounded border border-brandBlue">
+                                          <div className="inline-flex items-center overflow-hidden rounded-lg border border-ink">
                                             <button
                                               type="button"
-                                              className="h-7 w-7 bg-brandBlue text-white"
+                                              className="h-9 w-9 bg-ink text-white"
                                               onClick={() =>
                                                 updateItemQty(item.id, qty - 1)
                                               }
@@ -2106,7 +2090,7 @@ export function QuoteForm() {
                                                 type="text"
                                                 inputMode="numeric"
                                                 pattern="[0-9]*"
-                                                className="h-7 w-12 border-x border-brandBlue px-1 text-center text-xs font-semibold text-brandBlue outline-none"
+                                                className="h-9 w-12 border-x border-ink px-1 text-center text-sm font-bold text-ink outline-none"
                                                 value={draftItemQty}
                                                 onChange={(e) =>
                                                   setDraftItemQty(
@@ -2129,7 +2113,7 @@ export function QuoteForm() {
                                             ) : (
                                               <button
                                                 type="button"
-                                                className="px-2 text-xs font-semibold text-brandBlue"
+                                                className="px-3 text-sm font-bold text-ink"
                                                 onClick={() =>
                                                   startEditingItemQty(item.id)
                                                 }
@@ -2139,7 +2123,7 @@ export function QuoteForm() {
                                             )}
                                             <button
                                               type="button"
-                                              className="h-7 w-7 bg-brandBlue text-white"
+                                              className="h-9 w-9 bg-ink text-white"
                                               onClick={() =>
                                                 updateItemQty(item.id, qty + 1)
                                               }
@@ -2150,7 +2134,7 @@ export function QuoteForm() {
                                         ) : (
                                           <button
                                             type="button"
-                                            className="rounded bg-brandBlue px-3 py-1 text-xs text-white"
+                                            className="min-h-9 rounded-lg bg-ink px-3 py-1 text-sm font-bold text-white"
                                             onClick={() =>
                                               updateItemQty(item.id, 1)
                                             }
@@ -2175,23 +2159,23 @@ export function QuoteForm() {
                 onChange={setInventory}
                 catalogue={false}
               />
-              <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+              <label className="flex items-start gap-3 rounded-2xl bg-brand-mist px-4 py-4">
                 <input
-                  className="mt-1 h-4 w-4 rounded border-slate-300 text-brandBlue focus:ring-brandBlue"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-brand-tealDeep"
                   type="checkbox"
                   checked={form.dateFlexible}
                   onChange={(e) => update("dateFlexible", e.target.checked)}
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-slate-900">
+                  <span className="block text-sm font-bold text-ink">
                     {t("quote.flexible.title")}
                   </span>
-                  <span className="mt-1 block text-sm leading-6 text-slate-500">
+                  <span className="mt-1 block text-sm leading-6 text-slate-600">
                     {t("quote.flexible.support")}
                   </span>
                 </span>
               </label>
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col-reverse gap-3 sm:flex-row">
                 <button
                   className={secondaryButtonClass}
                   onClick={() => transitionToStep(1)}
@@ -2204,6 +2188,52 @@ export function QuoteForm() {
               </div>
             </div>
           )}
+        </div>
+
+        <aside className="grid gap-4 lg:sticky lg:top-24" aria-label="About your request">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-6">
+            <h2 className="text-lg font-extrabold text-ink">Finish later</h2>
+            <p className="mt-1.5 text-sm leading-6 text-slate-600">
+              Save securely for up to 7 days, then return using this browser to finish.
+            </p>
+            <button
+              type="button"
+              disabled={!draftReady || savingDraft}
+              onClick={() => void saveDraft()}
+              className="btn-ghost mt-4 w-full"
+            >
+              {savingDraft ? "Saving..." : "Save progress for 7 days"}
+            </button>
+            <button
+              type="button"
+              disabled={savingDraft}
+              onClick={() => void saveDraft(true)}
+              className="text-link mt-2 min-h-11 text-sm"
+            >
+              Clear saved progress
+            </button>
+            <p className="text-sm font-medium text-ink" role="status">
+              {draftMessage}
+            </p>
+          </div>
+          <div className="rounded-3xl bg-white/70 p-6 ring-1 ring-slate-200/80">
+            <h2 className="text-lg font-extrabold text-ink">What happens next</h2>
+            <ol className="mt-3 space-y-3 text-sm leading-6 text-slate-600">
+              {[
+                "Your request goes to moving companies that cover your route.",
+                "They contact you directly with a quote.",
+                "Compare, then book the one that suits you, or none at all.",
+              ].map((item, index) => (
+                <li key={item} className="flex gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-cream font-extrabold text-brand-orangeDeep">
+                    {index + 1}
+                  </span>
+                  <span className="pt-0.5">{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCustomerRequest, requestReference } from "@/lib/customer-access";
+import { PageHero } from "@/components/marketing/blocks";
 import { SiteShell } from "@/components/site-shell";
 import { CustomerRequestActions } from "@/components/customer-request-actions";
 import { inventorySchema } from "@/lib/inventory";
@@ -18,31 +19,32 @@ export default async function RequestPage() {
   const inventory = inventorySchema.safeParse(quote?.inventory);
   return (
     <SiteShell>
-      <div className="container-shell max-w-4xl py-12">
-        <h1 className="text-3xl font-bold">Your moving request</h1>
-        {!quote ? (
-          <div className="mt-6">
-            <p className="leading-7 text-slate-600">
-              Open your private return link or use the browser where you
-              submitted the request. Request IDs alone cannot provide access.
-            </p>
-            <Link
-              href="/contact"
-              className="mt-5 inline-block text-teal-700 underline"
-            >
+      <PageHero
+        title="Your moving request"
+        copy={
+          quote ? (
+            <>
+              <span className="break-all font-extrabold text-ink">{requestReference(quote.id)}</span>
+              <br />
+              Received {quote.createdAt.toLocaleDateString("en-NZ")}
+            </>
+          ) : (
+            "Open your private return link or use the browser where you submitted the request. Request IDs alone cannot provide access."
+          )
+        }
+        actions={
+          quote ? undefined : (
+            <Link href="/contact" className="btn-dark">
               Get help with your request
             </Link>
-          </div>
-        ) : (
-          <>
-            <p className="mt-4 break-all text-sm font-semibold text-teal-700">
-              {requestReference(quote.id)}
-            </p>
-            <p className="mt-3 text-slate-600">
-              Received {quote.createdAt.toLocaleDateString("en-NZ")}
-            </p>
-            <section className="mt-7 rounded-2xl bg-teal-50 p-6">
-              <h2 className="text-xl font-bold">
+          )
+        }
+      />
+      {quote ? (
+        <div className="marketing-shell py-12 sm:py-16">
+          <div className="max-w-4xl">
+            <section className="rounded-3xl bg-brand-sky p-6 sm:p-8">
+              <h2 className="panel-title">
                 {quote.leads.length
                   ? "Shared with " +
                     quote.leads.length +
@@ -62,8 +64,8 @@ export default async function RequestPage() {
                 an accepted booking.
               </p>
             </section>
-            <section className="mt-7 rounded-2xl border border-slate-200 p-6">
-              <h2 className="text-2xl font-bold">Submitted details</h2>
+            <section className="panel mt-4">
+              <h2 className="panel-title">Submitted details</h2>
               <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                 {[
                   ["Pickup", quote.fromAddress],
@@ -90,7 +92,7 @@ export default async function RequestPage() {
                     <dt className="text-sm font-semibold text-slate-500">
                       {k}
                     </dt>
-                    <dd className="mt-1 break-words">{v}</dd>
+                    <dd className="mt-1 break-words font-semibold text-ink">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -101,8 +103,8 @@ export default async function RequestPage() {
               )}
             </section>
             {inventory.success && inventory.data.length > 0 && (
-              <section className="mt-7 rounded-2xl border border-slate-200 p-6">
-                <h2 className="text-2xl font-bold">Submitted inventory</h2>
+              <section className="panel mt-4">
+                <h2 className="panel-title">Submitted inventory</h2>
                 <ul className="mt-4 space-y-3">
                   {inventory.data.map((item) => (
                     <li key={item.id} className="text-sm leading-6">
@@ -119,8 +121,8 @@ export default async function RequestPage() {
                 </ul>
               </section>
             )}
-            <section className="mt-7 rounded-2xl border border-slate-200 p-6">
-              <h2 className="text-2xl font-bold">Cleaning</h2>
+            <section className="panel mt-4">
+              <h2 className="panel-title">Cleaning</h2>
               {quote.cleaningRequest ? (
                 <>
                   <p className="mt-3 font-semibold">
@@ -186,11 +188,11 @@ export default async function RequestPage() {
             <CustomerRequestActions />
             {quote.supportRequests.length > 0 && (
               <section className="mt-7">
-                <h2 className="text-xl font-bold">Support requests</h2>
+                <h2 className="panel-title">Support requests</h2>
                 {quote.supportRequests.map((r) => (
                   <p
                     key={r.id}
-                    className="mt-3 whitespace-pre-line rounded-xl bg-slate-50 p-4 text-sm"
+                    className="mt-3 whitespace-pre-line rounded-2xl bg-brand-mist p-4 text-sm"
                   >
                     {r.createdAt.toLocaleDateString("en-NZ")} &middot;{" "}
                     {r.status === "RESOLVED" ? "Reviewed" : "Awaiting review"}
@@ -200,9 +202,9 @@ export default async function RequestPage() {
                 ))}
               </section>
             )}
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      ) : null}
     </SiteShell>
   );
 }

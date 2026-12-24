@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PageHero } from "@/components/marketing/blocks";
 import { SiteShell } from "@/components/site-shell";
 import { formatCleaningLeadPrice } from "@/lib/cleaner-lead-pricing";
 import { createPageMetadata } from "@/lib/seo";
@@ -11,17 +13,29 @@ export const metadata = createPageMetadata({
 export default function Partner() {
   return (
     <SiteShell>
-      <div className="container-shell max-w-4xl py-12 sm:py-20">
-        <p className="font-semibold text-teal-700">For cleaning companies</p>
-        <h1 className="mt-3 text-4xl font-bold">
-          Cleaning enquiries from people planning a move.
-        </h1>
-        <p className="mt-5 text-lg leading-8 text-slate-600">
-          Create a free cleaner account, confirm your email and complete your
-          company details and service regions. Accounts require activation
-          before receiving enquiries.
-        </p>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+      <PageHero
+        crumbs={[
+          { name: "Home", href: "/" },
+          { name: "For cleaning companies", href: "/cleaner/partner" },
+        ]}
+        eyebrow="For cleaning companies"
+        title="Cleaning enquiries from people planning a move."
+        copy="Create a free cleaner account, confirm your email and complete your company details and service regions. Accounts require activation before receiving enquiries."
+        actions={
+          <>
+            <Link href="/cleaner/register" className="btn-primary">
+              Register as a cleaner
+              <ArrowRight aria-hidden="true" className="h-5 w-5" />
+            </Link>
+            <Link href="/cleaner/login" className="btn-ghost">
+              Cleaner login
+            </Link>
+          </>
+        }
+      />
+      <section className="bg-white py-14 sm:py-20">
+        <div className="marketing-shell">
+        <div className="grid gap-4 sm:grid-cols-2">
           {[
             [
               "Relevant enquiries",
@@ -42,40 +56,26 @@ export default function Partner() {
             ],
           ].map(([title, text]) => (
             <section
-              className="rounded-2xl border border-slate-200 p-6"
+              className="panel"
               key={title}
             >
-              <h2 className="text-xl font-bold">{title}</h2>
+              <h2 className="panel-title">{title}</h2>
               <p className="mt-3 leading-7 text-slate-600">{text}</p>
             </section>
           ))}
         </div>
-        <p className="mt-7 leading-7 text-slate-600">
-          Lead volume depends on customer demand and your coverage. Manage
-          coverage in your profile, and agree your own service quotes, scope and
-          booking terms directly with customers.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-5">
-          <Link
-            href="/cleaner/register"
-            className="rounded-xl bg-teal-700 px-6 py-3 font-semibold text-white"
-          >
-            Register as a cleaner
-          </Link>
-          <Link
-            href="/cleaner/login"
-            className="rounded-xl border border-slate-300 px-6 py-3 font-semibold"
-          >
-            Cleaner login
-          </Link>
-          <Link
-            href="/contact"
-            className="py-3 font-semibold text-teal-700 underline"
-          >
+        <div className="panel-muted mt-4 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <p className="max-w-3xl leading-7 text-slate-600">
+            Lead volume depends on customer demand and your coverage. Manage
+            coverage in your profile, and agree your own service quotes, scope and
+            booking terms directly with customers.
+          </p>
+          <Link href="/contact" className="btn-ghost shrink-0">
             Partner support
           </Link>
         </div>
-      </div>
+        </div>
+      </section>
     </SiteShell>
   );
 }

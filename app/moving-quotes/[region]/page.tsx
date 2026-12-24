@@ -169,7 +169,7 @@ export default async function RegionalMovingQuotesPage({
               ))}
             </ul>
           </div>
-          <div className="rounded-[28px] bg-[#f6f8fb] p-6 sm:p-8">
+          <div className="rounded-[28px] bg-brand-mist p-6 sm:p-8">
             <h2 className="text-2xl font-extrabold tracking-tight text-ink">How to compare moving quotes</h2>
             <div className="mt-6">
               <CheckList items={[...comparisonChecklist]} />

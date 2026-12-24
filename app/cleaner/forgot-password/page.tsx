@@ -46,10 +46,10 @@ export default function CleanerForgotPasswordPage() {
   return (
     <CleanerAuthShell eyebrow="Account recovery" title="Reset your password" description="Enter the email for your cleaner account. If it matches an account, we’ll send a secure, time-limited reset link.">
       <form onSubmit={submit} className="mt-7 space-y-5">
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="field-label">
           {t("cleanerAuth.forgot.email")}
           <span className="relative block">
-            <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute bottom-4 left-4 z-10 h-5 w-5 text-slate-400" />
             <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={`${cleanerInputClass} pl-12`} placeholder="you@cleaningcompany.co.nz" />
           </span>
         </label>
@@ -57,7 +57,7 @@ export default function CleanerForgotPasswordPage() {
       </form>
       {message ? <CleanerFormNotice kind="success">{message}</CleanerFormNotice> : null}
       {error ? <CleanerFormNotice kind="error">{error}</CleanerFormNotice> : null}
-      <Link href="/cleaner/login" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-sky-700 hover:text-sky-900">
+      <Link href="/cleaner/login" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand-tealDeep hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> {t("cleanerAuth.forgot.back")}
       </Link>
     </CleanerAuthShell>

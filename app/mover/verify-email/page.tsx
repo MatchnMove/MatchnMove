@@ -1,7 +1,12 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { MoverAppHeader } from "@/components/mover-app-header";
+import {
+  PartnerAuthHeading,
+  PartnerAuthShell,
+  PartnerNotice,
+  partnerButtonClass,
+} from "@/components/partner-auth-shell";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -41,50 +46,30 @@ function VerifyEmailContent() {
   }, [token]);
 
   return (
-    <div className="rounded-[32px] border border-white/80 bg-white/85 p-8 shadow-[0_30px_70px_-38px_rgba(15,23,42,0.35)] backdrop-blur">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">Email verification</p>
-      <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] text-slate-950">Confirm your mover account</h1>
-      <p
-        className={`mt-6 rounded-2xl px-4 py-4 text-sm leading-7 ${
-          status === "success"
-            ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-            : status === "error"
-              ? "border border-red-200 bg-red-50 text-red-700"
-              : "border border-sky-200 bg-sky-50 text-sky-700"
-        }`}
-      >
+    <>
+      <PartnerAuthHeading title="Confirm your mover account" />
+      <PartnerNotice kind={status === "success" ? "success" : status === "error" ? "error" : "info"}>
         {message}
-      </p>
+      </PartnerNotice>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/mover/app" className="rounded-2xl bg-brandBlue px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-600">
+      <div className="mt-6 grid gap-3">
+        <Link href="/mover/app" className={partnerButtonClass}>
           Go to mover login
         </Link>
-        <Link href="/mover/dashboard" className="rounded-2xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+        <Link href="/mover/dashboard" className="btn-ghost w-full">
           Open dashboard
         </Link>
       </div>
-    </div>
+    </>
   );
 }
 
 export default function VerifyEmailPage() {
   return (
-    <>
-      <MoverAppHeader dedicated />
-      <section className="min-h-screen bg-[linear-gradient(180deg,#edf4fb_0%,#f8fbff_100%)] py-12">
-        <div className="container-shell max-w-2xl">
-          <Suspense
-            fallback={
-              <div className="rounded-[32px] border border-white/80 bg-white/85 p-8 shadow-[0_30px_70px_-38px_rgba(15,23,42,0.35)] backdrop-blur">
-                <p className="text-sm text-slate-600">Loading verification...</p>
-              </div>
-            }
-          >
-            <VerifyEmailContent />
-          </Suspense>
-        </div>
-      </section>
-    </>
+    <PartnerAuthShell appMode>
+      <Suspense fallback={<p className="text-slate-600">Loading verification...</p>}>
+        <VerifyEmailContent />
+      </Suspense>
+    </PartnerAuthShell>
   );
 }

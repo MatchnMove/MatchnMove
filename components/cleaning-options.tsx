@@ -13,8 +13,7 @@ export const initialCleaning: CleaningDetails = {
   moverTiming: "UNSURE",
   accessNotes: "",
 };
-const field =
-  "mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-slate-900";
+const field = "field mt-2 font-normal";
 export function CleaningOptions({
   value,
   onChange,
@@ -27,11 +26,11 @@ export function CleaningOptions({
     next: CleaningDetails[K],
   ) => onChange({ ...value, [key]: next });
   return (
-    <fieldset className="mt-5 space-y-5 border-t border-sky-200 pt-5">
-      <legend className="px-1 font-semibold text-slate-950">
+    <fieldset className="mt-5 space-y-5 border-t border-slate-200 pt-5">
+      <legend className="px-1 font-semibold text-ink">
         Your optional cleaning enquiry
       </legend>
-      <label className="block font-medium">
+      <label className="field-label">
         Which property needs cleaning?
         <select
           className={field}
@@ -57,11 +56,11 @@ export function CleaningOptions({
         contact support after submitting.
       </p>
       {value.location === "MOVE_IN" && (
-        <label className="flex items-start gap-3 rounded-xl border border-sky-200 bg-white p-4 text-sm leading-6">
+        <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-6">
           <input
             required
             type="checkbox"
-            className="mt-1 h-5 w-5 shrink-0"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-brand-tealDeep"
             checked={Boolean(value.destinationConsent)}
             onChange={(e) => set("destinationConsent", e.target.checked)}
           />
@@ -70,7 +69,7 @@ export function CleaningOptions({
         </label>
       )}
       <fieldset>
-        <legend className="font-medium">
+        <legend className="field-label">
           Services required (choose any that apply)
         </legend>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -84,7 +83,7 @@ export function CleaningOptions({
                 className="flex items-start gap-3 text-sm leading-6"
               >
                 <input
-                  className="mt-1 h-5 w-5"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-brand-tealDeep"
                   type="checkbox"
                   checked={
                     value.services?.includes(
@@ -109,7 +108,7 @@ export function CleaningOptions({
         </div>
       </fieldset>
       {value.services?.includes("CARPET") && (
-        <label className="block font-medium">
+        <label className="field-label">
           Approximate carpeted rooms (optional)
           <input
             type="number"
@@ -127,7 +126,7 @@ export function CleaningOptions({
         </label>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block font-medium">
+        <label className="field-label">
           Preferred cleaning date (optional)
           <input
             type="date"
@@ -136,7 +135,7 @@ export function CleaningOptions({
             onChange={(e) => set("preferredDate", e.target.value)}
           />
         </label>
-        <label className="block font-medium">
+        <label className="field-label">
           Time window
           <select
             className={field}
@@ -157,7 +156,7 @@ export function CleaningOptions({
             ))}
           </select>
         </label>
-        <label className="block font-medium">
+        <label className="field-label">
           Will the property be empty?
           <select
             className={field}
@@ -174,7 +173,7 @@ export function CleaningOptions({
             <option value="NO">No</option>
           </select>
         </label>
-        <label className="block font-medium">
+        <label className="field-label">
           Cleaning relative to movers
           <select
             className={field}
@@ -192,7 +191,7 @@ export function CleaningOptions({
           </select>
         </label>
       </div>
-      <label className="block font-medium">
+      <label className="field-label">
         Access considerations (optional)
         <textarea
           className={field}

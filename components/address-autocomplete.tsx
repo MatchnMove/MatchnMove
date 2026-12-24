@@ -244,15 +244,15 @@ export function AddressAutocomplete({
       <label htmlFor={inputId} className={labelClassName ?? "mb-1.5 block text-sm font-semibold text-slate-700"}>{label}</label>
       <span className="relative block">
         {showIcon ? (
-          <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brandBlue" />
+          <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-blue" />
         ) : null}
         <input
           id={inputId}
           className={
             inputClassName ??
-            `w-full rounded-2xl border bg-white py-3.5 pr-24 text-[0.98rem] text-slate-900 placeholder:text-slate-400 shadow-sm transition duration-150 focus:outline-none ${
-              showIcon ? "pl-10" : "pl-4"
-            } ${error ? "border-red-400 focus:border-red-400 focus:ring-4 focus:ring-red-100" : "border-slate-200 focus:border-brandBlue/70 focus:ring-4 focus:ring-brandBlue/15"}`
+            `field pr-16 sm:pr-28 ${showIcon ? "pl-10" : "pl-4"} ${
+              error ? "border-red-400 focus:border-red-400 focus:ring-red-100" : ""
+            }`
           }
           placeholder={placeholder}
           value={value}
@@ -302,7 +302,7 @@ export function AddressAutocomplete({
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => void searchAddresses("manual")}
           disabled={loading}
-          className="absolute right-2 top-1/2 inline-flex min-h-9 -translate-y-1/2 items-center gap-1.5 rounded-xl bg-brandOrange px-3 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
+          className="absolute right-2 top-1/2 inline-flex min-h-9 -translate-y-1/2 items-center gap-1.5 rounded-xl bg-ink px-3 text-sm font-bold text-white transition hover:bg-ink-700 disabled:cursor-wait disabled:opacity-70"
           aria-label="Search for this address"
         >
           {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
@@ -333,12 +333,12 @@ export function AddressAutocomplete({
               role="option"
               aria-selected={activeIndex === index}
               className={`flex w-full items-start gap-2 rounded-xl px-3 py-2.5 text-left text-sm leading-5 transition ${
-                activeIndex === index ? "bg-blue-50 text-slate-950" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                activeIndex === index ? "bg-brand-sky text-ink" : "text-slate-600 hover:bg-slate-50 hover:text-ink"
               }`}
               onClick={() => void selectSuggestion(suggestion)}
               onMouseEnter={() => setActiveIndex(index)}
             >
-              <MapPin className="mt-0.5 h-4 w-4 flex-none text-brandBlue" />
+              <MapPin className="mt-0.5 h-4 w-4 flex-none text-brand-blue" />
               <span>{suggestion.label}</span>
             </button>
           ))}

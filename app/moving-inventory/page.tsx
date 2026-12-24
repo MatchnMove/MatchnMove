@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "@/components/marketing/blocks";
 import { SiteShell } from "@/components/site-shell";
 import { SavedInventory } from "@/components/saved-inventory";
 import { createPageMetadata } from "@/lib/seo";
@@ -11,31 +12,30 @@ export const metadata = createPageMetadata({
 export default function Inventory() {
   return (
     <SiteShell>
-      <div className="container-shell max-w-4xl py-12">
-        <p className="font-semibold text-teal-700">Planning tools</p>
-        <h1 className="mt-3 text-4xl font-bold">
-          A clearer picture of what is moving.
-        </h1>
-        <p className="mt-4 text-lg leading-8 text-slate-600">
-          Work through each room and keep the list together. No account
-          required.
-        </p>
-        <SavedInventory />
-        <div className="mt-8 flex flex-wrap gap-5">
-          <Link
-            className="text-teal-700 underline"
-            href="/resources/moving-cost-calculator"
-          >
-            Estimate moving costs
-          </Link>
-          <Link
-            className="text-teal-700 underline"
-            href="/resources/moving-house-checklist"
-          >
-            Plan your moving checklist
-          </Link>
+      <PageHero
+        crumbs={[
+          { name: "Home", href: "/" },
+          { name: "Moving inventory", href: "/moving-inventory" },
+        ]}
+        eyebrow="Planning tools"
+        title="A clearer picture of what is moving."
+        copy="Work through each room and keep the list together. No account required."
+      />
+      <section className="bg-white py-12 sm:py-16">
+        <div className="marketing-shell">
+          <div className="max-w-4xl">
+            <SavedInventory />
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+              <Link className="text-link py-2" href="/resources/moving-cost-calculator">
+                Estimate moving costs
+              </Link>
+              <Link className="text-link py-2" href="/resources/moving-house-checklist">
+                Plan your moving checklist
+              </Link>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
     </SiteShell>
   );
 }

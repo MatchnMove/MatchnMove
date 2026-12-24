@@ -17,7 +17,7 @@ type HeroMoverSource = {
   leaderboardEligible: boolean;
 };
 
-const tones = ["bg-emerald-500", "bg-blue-500", "bg-accentOrange", "bg-sky-500", "bg-violet-500"];
+const tones = ["bg-emerald-500", "bg-blue-500", "bg-brand-orange", "bg-sky-500", "bg-violet-500"];
 
 export function buildHeroMoverItems(movers: HeroMoverSource[]) {
   return movers.slice(0, 10).map((mover, index) => ({

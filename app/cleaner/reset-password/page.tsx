@@ -61,16 +61,16 @@ function ResetForm() {
   return (
     <>
       <form onSubmit={submit} className="mt-7 space-y-5">
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="field-label">
           {t("cleanerAuth.reset.newPassword")}
           <span className="relative block">
             <input required type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className={`${cleanerInputClass} pr-12`} placeholder="At least 8 characters" />
-            <button type="button" aria-label={showPassword ? t("cleanerAuth.login.hidePassword") : t("cleanerAuth.login.showPassword")} onClick={() => setShowPassword((current) => !current)} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
+            <button type="button" aria-label={showPassword ? t("cleanerAuth.login.hidePassword") : t("cleanerAuth.login.showPassword")} onClick={() => setShowPassword((current) => !current)} className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </span>
         </label>
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="field-label">
           {t("cleanerAuth.reset.confirmPassword")}
           <input required type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={cleanerInputClass} placeholder="Repeat your password" />
         </label>

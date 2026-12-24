@@ -29,7 +29,7 @@ export async function MoverReviewsShowcase() {
     .slice(0, 3);
 
   return (
-    <section id="mover-reviews" className="scroll-mt-24 bg-[#f6f8fb] py-16 sm:py-24" aria-labelledby="reviews-title">
+    <section id="mover-reviews" className="scroll-mt-24 bg-brand-mist py-16 sm:py-24" aria-labelledby="reviews-title">
       <div className="marketing-shell">
         <SectionHeader
           id="reviews-title"

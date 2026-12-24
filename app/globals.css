@@ -32,14 +32,71 @@ body {
   @apply text-lg leading-8 text-slate-600;
   text-wrap: pretty;
 }
+@layer components {
+  /* Page titles on every public page except the homepage hero. */
+  .page-title {
+    @apply text-[clamp(2.2rem,5vw,3.8rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink;
+    text-wrap: balance;
+  }
+  /* Warm-to-cool wash behind every page hero. */
+  .hero-wash {
+    background: linear-gradient(160deg, #fff8ec 0%, #ffffff 45%, #eaf3fb 100%);
+  }
+  .panel {
+    @apply rounded-3xl border border-slate-200 bg-white p-6 sm:p-8;
+  }
+  .panel-muted {
+    @apply rounded-3xl bg-brand-mist p-6 sm:p-8;
+  }
+  .panel-title {
+    @apply text-xl font-extrabold tracking-[-0.02em] text-ink sm:text-2xl;
+  }
+  .icon-tile {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-sky text-brand-blue;
+  }
+  .text-link {
+    @apply font-semibold text-brand-tealDeep underline underline-offset-4 transition hover:text-ink;
+  }
+  .field-label {
+    @apply block text-sm font-bold text-ink;
+  }
+  .field {
+    @apply min-h-[52px] w-full rounded-[14px] border-[1.5px] border-[#dbe3ee] bg-[#f8fafd] px-4 py-3 text-base text-ink outline-none transition placeholder:text-slate-500 hover:border-[#c3cfdf] focus:border-brand-teal focus:bg-white focus:ring-4 focus:ring-brand-teal/15 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .mm-progress {
+    @apply overflow-hidden rounded-full border-0 bg-slate-200;
+    appearance: none;
+  }
+  .mm-progress::-webkit-progress-bar {
+    @apply bg-slate-200;
+  }
+  .mm-progress::-webkit-progress-value {
+    @apply rounded-full bg-brand-teal;
+  }
+  .mm-progress::-moz-progress-bar {
+    @apply rounded-full bg-brand-teal;
+  }
+  .notice {
+    @apply rounded-2xl px-4 py-3 text-sm font-medium leading-6;
+  }
+  .notice-info {
+    @apply bg-brand-sky text-ink;
+  }
+  .notice-success {
+    @apply bg-emerald-50 text-emerald-800;
+  }
+  .notice-error {
+    @apply bg-red-50 text-red-800;
+  }
+}
 .btn-primary {
-  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-brand-orange px-6 py-3 text-base font-bold text-ink shadow-[0_14px_30px_-16px_rgba(217,127,0,0.85)] transition hover:-translate-y-0.5 hover:bg-[#f7a92e] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200;
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-brand-orange px-6 py-3 text-base font-bold text-ink shadow-[0_14px_30px_-16px_rgba(217,127,0,0.85)] transition hover:-translate-y-0.5 hover:bg-[#f7a92e] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
 }
 .btn-dark {
-  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-ink px-6 py-3 text-base font-bold text-white transition hover:-translate-y-0.5 hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200;
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-ink px-6 py-3 text-base font-bold text-white transition hover:-translate-y-0.5 hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
 }
 .btn-ghost {
-  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-6 py-3 text-base font-bold text-ink transition hover:border-ink hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200;
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-6 py-3 text-base font-bold text-ink transition hover:border-ink hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
 }
 .chip-link {
   @apply inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-teal hover:text-brand-tealDeep;
@@ -62,10 +119,6 @@ body {
 }
 .card {
   @apply rounded-xl border bg-white shadow-sm;
-}
-
-.section-label {
-  @apply text-sm font-medium leading-6;
 }
 
 /* Keep oversized black headings from clipping heavy glyphs or stacking too tightly. */
@@ -192,62 +245,6 @@ body {
 .hero-truck-drive {
   animation: hero-truck-drive 6s linear infinite;
   will-change: transform;
-}
-
-.faq-reveal-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(125, 211, 252, 0.45) rgba(255, 255, 255, 0.06);
-}
-
-.faq-reveal-scroll::-webkit-scrollbar {
-  width: 10px;
-}
-
-.faq-reveal-scroll::-webkit-scrollbar-track {
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.faq-reveal-scroll::-webkit-scrollbar-thumb {
-  border: 2px solid rgba(2, 6, 23, 0.92);
-  border-radius: 9999px;
-  background: linear-gradient(
-    180deg,
-    rgba(125, 211, 252, 0.88),
-    rgba(56, 189, 248, 0.5)
-  );
-}
-
-.faq-reveal-scroll::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(
-    180deg,
-    rgba(186, 230, 253, 0.95),
-    rgba(56, 189, 248, 0.68)
-  );
-}
-
-.movers-profile-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(125, 211, 252, 0.42) rgba(255, 255, 255, 0.05);
-}
-
-.movers-profile-scroll::-webkit-scrollbar {
-  width: 10px;
-}
-
-.movers-profile-scroll::-webkit-scrollbar-track {
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.movers-profile-scroll::-webkit-scrollbar-thumb {
-  border: 2px solid rgba(15, 23, 42, 0.95);
-  border-radius: 9999px;
-  background: linear-gradient(
-    180deg,
-    rgba(125, 211, 252, 0.85),
-    rgba(56, 189, 248, 0.45)
-  );
 }
 
 .hide-scrollbar {
@@ -450,6 +447,10 @@ body {
 :where(button, a, input, select, textarea):focus-visible {
   outline: 3px solid #0f766e;
   outline-offset: 3px;
+}
+/* Fields already show a teal border and ring on focus. */
+.field:focus-visible {
+  outline: none;
 }
 @media (prefers-reduced-motion: reduce) {
   html {

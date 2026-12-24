@@ -47,17 +47,17 @@ function VerifyEmail() {
   }, [token]);
 
   const Icon = status === "success" ? CheckCircle2 : status === "error" ? TriangleAlert : LoaderCircle;
-  const colour = status === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : status === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-sky-200 bg-sky-50 text-sky-800";
+  const colour = status === "success" ? "notice-success" : status === "error" ? "notice-error" : "notice-info";
 
   return (
     <div className="mt-7">
-      <div role="status" className={`flex gap-3 rounded-2xl border p-4 text-sm leading-6 ${colour}`}>
+      <div role="status" className={`notice flex gap-3 ${colour}`}>
         <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${status === "loading" ? "animate-spin" : ""}`} />
         <p>{serverMessage || t(messageKey)}</p>
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid gap-3">
         <Link href="/cleaner/dashboard" className={cleanerPrimaryButtonClass}>{t("cleanerAuth.verify.dashboard")}</Link>
-        <Link href="/cleaner/login" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">{t("cleanerAuth.verify.login")}</Link>
+        <Link href="/cleaner/login" className="btn-ghost w-full">{t("cleanerAuth.verify.login")}</Link>
       </div>
     </div>
   );

@@ -97,23 +97,23 @@ export function ReviewForm({
   return (
     <>
       <form onSubmit={openSubmitChoice} className="space-y-6">
-        <div className="rounded-[28px] border border-slate-200 bg-white/90 p-6 shadow-[0_24px_56px_-36px_rgba(15,23,42,0.35)] backdrop-blur sm:p-7">
+        <div className="panel">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="section-label text-sky-700">
+              <p className="eyebrow">
                 Verified customer review
               </p>
-              <h1 className="mt-4 text-[clamp(2.1rem,6vw,4rem)] font-black leading-[0.94] tracking-[-0.06em] text-slate-950">
+              <h2 className="display-2 mt-3">
                 How did {moverCompanyName} do?
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+              </h2>
+              <p className="mt-3 max-w-2xl leading-7 text-slate-600">
                 This secure survey is tied to your completed {routeLabel} move. Your star rating helps power verified customer ratings on Match &apos;n Move.
               </p>
             </div>
 
-            <div className="rounded-[24px] border border-slate-200 bg-slate-50 px-4 py-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Reviewer</p>
-              <p className="mt-2 text-lg font-black tracking-[-0.04em] text-slate-950">{customerName}</p>
+            <div className="rounded-2xl bg-brand-mist p-5">
+              <p className="text-sm font-semibold text-slate-500">Reviewer</p>
+              <p className="mt-1 text-lg font-extrabold text-ink">{customerName}</p>
               <p className="mt-1 text-sm text-slate-500">{routeLabel}</p>
               <p className="mt-2 max-w-[18rem] text-xs leading-6 text-slate-500">
                 You&apos;ll choose at submit whether your name appears on the finished review or stays anonymous.
@@ -123,8 +123,8 @@ export function ReviewForm({
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(320px,0.8fr)]">
-          <div className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-700">Overall rating</p>
+          <div className="panel sm:p-7">
+            <h3 className="panel-title">Overall rating</h3>
             <div className="mt-4 flex flex-wrap gap-3">
               {Array.from({ length: 5 }).map((_, index) => {
                 const value = index + 1;
@@ -151,8 +151,8 @@ export function ReviewForm({
               <p className="text-lg font-semibold text-slate-700">{overallRating} out of 5</p>
             </div>
 
-            <section className="mt-8 rounded-[28px] border border-slate-200 bg-[linear-gradient(145deg,#081a2b,#102845)] p-6 text-white shadow-sm">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-200">Recommendation</p>
+            <section className="mt-8 rounded-3xl bg-ink p-6 text-white">
+              <h3 className="text-xl font-extrabold tracking-[-0.02em]">Recommendation</h3>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {[
                   { value: "yes", label: "Yes, I would recommend them" },
@@ -163,10 +163,10 @@ export function ReviewForm({
                     type="button"
                     onClick={() => setRecommendMover(option.value as "yes" | "no")}
                     className={cx(
-                      "rounded-[22px] border px-4 py-4 text-left text-sm font-semibold transition",
+                      "rounded-2xl border px-4 py-4 text-left text-sm font-semibold transition",
                       recommendMover === option.value
-                        ? "border-white bg-white text-slate-950"
-                        : "border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/[0.1]",
+                        ? "border-white bg-white text-ink"
+                        : "border-white/15 bg-white/5 text-slate-100 hover:bg-white/10",
                     )}
                   >
                     {option.label}
@@ -174,9 +174,9 @@ export function ReviewForm({
                 ))}
               </div>
 
-              <div className="mt-6 rounded-[22px] border border-white/10 bg-white/[0.06] p-4 text-sm leading-7 text-slate-200">
+              <div className="mt-6 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 text-sm leading-7 text-slate-200">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-1 h-5 w-5 text-emerald-300" />
+                  <CheckCircle2 className="mt-1 h-5 w-5 text-brand-orange" />
                   <p>
                     Ratings are only accepted through this one-time secure link. Written feedback may be moderated before it appears publicly.
                   </p>
@@ -186,14 +186,14 @@ export function ReviewForm({
 
             {hasRecommendationChoice ? (
               <label className="mt-8 block">
-                <span className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-700">Written review</span>
+                <span className="panel-title">Written review</span>
                 <textarea
                   value={writtenReview}
                   onChange={(event) => setWrittenReview(event.target.value)}
                   rows={6}
                   maxLength={2000}
                   placeholder="Share anything customers should know about the move. This part is optional and will be checked before it appears publicly."
-                  className="mt-3 w-full rounded-[22px] border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-700 outline-none transition focus:border-slate-400 focus:bg-white"
+                  className="field mt-3 leading-7"
                 />
                 <span className="mt-2 block text-xs text-slate-500">{writtenReview.length}/2000 characters</span>
               </label>
@@ -201,13 +201,13 @@ export function ReviewForm({
           </div>
 
           <div className="space-y-6">
-            <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-700">Optional detail ratings</p>
+            <section className="panel sm:p-7">
+              <h3 className="panel-title">Optional detail ratings</h3>
               <div className="mt-4 space-y-4">
                 {subRatingFields.map((field) => (
-                  <div key={field.key} className="rounded-[22px] border border-slate-200 bg-slate-50 p-4">
+                  <div key={field.key} className="rounded-2xl bg-brand-mist p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="font-semibold text-slate-900">{field.label}</p>
+                      <p className="font-bold text-ink">{field.label}</p>
                       <ReviewStars rating={subRatings[field.key] ?? 0} />
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -225,9 +225,9 @@ export function ReviewForm({
                               }))
                             }
                             className={cx(
-                              "rounded-full border px-3 py-2 text-sm font-semibold transition",
+                              "min-h-11 min-w-11 rounded-full border px-3 py-2 text-sm font-semibold transition",
                               selected
-                                ? "border-slate-900 bg-slate-900 text-white"
+                                ? "border-ink bg-ink text-white"
                                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
                             )}
                           >
@@ -244,13 +244,13 @@ export function ReviewForm({
         </div>
 
         {error ? (
-          <div className="rounded-[22px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          <div className="notice notice-error">
             {error}
           </div>
         ) : null}
 
         {previewMode ? (
-          <div className="rounded-[22px] border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-700">
+          <div className="notice bg-brand-sky font-semibold text-ink">
             Preview mode is on. Submitting this form will not save a review.
           </div>
         ) : null}
@@ -262,7 +262,7 @@ export function ReviewForm({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:translate-y-[-1px] disabled:opacity-60"
+            className="btn-primary"
           >
             {isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ChevronRight className="h-4 w-4" />}
             Submit verified review
@@ -271,12 +271,11 @@ export function ReviewForm({
       </form>
 
       {isSubmitChoiceOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/55 px-4 py-6">
-          <div className="w-full max-w-2xl rounded-[30px] border border-slate-200 bg-white p-6 shadow-[0_32px_90px_-40px_rgba(15,23,42,0.55)] sm:p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/60 px-4 py-6">
+          <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-lift sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-700">Name visibility</p>
-                <h2 className="mt-2 text-2xl font-black tracking-[-0.05em] text-slate-950">Choose how your review appears</h2>
+                                <h2 className="panel-title">Choose how your review appears</h2>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
                   Your review remains verified either way. Choose whether your name is shown on the submitted review card.
                 </p>
@@ -286,7 +285,7 @@ export function ReviewForm({
                 type="button"
                 onClick={() => setIsSubmitChoiceOpen(false)}
                 disabled={isPending}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:opacity-60"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:opacity-60"
                 aria-label="Close name visibility options"
               >
                 <X className="h-4 w-4" />
@@ -298,10 +297,10 @@ export function ReviewForm({
                 type="button"
                 onClick={() => submitReview(true)}
                 disabled={isPending}
-                className="rounded-[24px] border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-slate-300 hover:bg-white disabled:opacity-60"
+                className="rounded-2xl border border-slate-200 p-5 text-left transition hover:border-brand-teal/60 hover:bg-brand-sky/40 disabled:opacity-60"
               >
-                <div className="flex items-center gap-3 text-slate-950">
-                  <div className="rounded-2xl bg-sky-100 p-3 text-sky-700">
+                <div className="flex items-center gap-3 text-ink">
+                  <div className="icon-tile">
                     <UserRound className="h-5 w-5" />
                   </div>
                   <div>
@@ -318,10 +317,10 @@ export function ReviewForm({
                 type="button"
                 onClick={() => submitReview(false)}
                 disabled={isPending}
-                className="rounded-[24px] border border-slate-200 bg-slate-50 p-5 text-left transition hover:border-slate-300 hover:bg-white disabled:opacity-60"
+                className="rounded-2xl border border-slate-200 p-5 text-left transition hover:border-brand-teal/60 hover:bg-brand-sky/40 disabled:opacity-60"
               >
-                <div className="flex items-center gap-3 text-slate-950">
-                  <div className="rounded-2xl bg-slate-200 p-3 text-slate-700">
+                <div className="flex items-center gap-3 text-ink">
+                  <div className="icon-tile">
                     <UserRoundX className="h-5 w-5" />
                   </div>
                   <div>
@@ -343,7 +342,7 @@ export function ReviewForm({
                 type="button"
                 onClick={() => setIsSubmitChoiceOpen(false)}
                 disabled={isPending}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-2xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                className="btn-ghost"
               >
                 Cancel
               </button>

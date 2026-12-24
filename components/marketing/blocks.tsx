@@ -7,7 +7,16 @@ import { SITE_URL } from "@/lib/seo";
 
 export type Crumb = { name: string; href: string };
 
-export function Breadcrumbs({ items, tone = "light" }: { items: Crumb[]; tone?: "light" | "dark" }) {
+export function Breadcrumbs({
+  items,
+  tone = "light",
+  withSchema = true,
+}: {
+  items: Crumb[];
+  tone?: "light" | "dark";
+  /** Turn off when the page already publishes its own BreadcrumbList. */
+  withSchema?: boolean;
+}) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -23,7 +32,9 @@ export function Breadcrumbs({ items, tone = "light" }: { items: Crumb[]; tone?: 
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {withSchema ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      ) : null}
       <nav aria-label="Breadcrumb" className="text-sm font-medium">
         <ol className="flex flex-wrap items-center gap-1.5">
           {items.map((item, index) => {
@@ -51,9 +62,74 @@ export function Breadcrumbs({ items, tone = "light" }: { items: Crumb[]; tone?: 
   );
 }
 
+/* ---------------- Page hero ---------------- */
+
+export function PageHero({
+  crumbs,
+  crumbSchema = true,
+  eyebrow,
+  title,
+  copy,
+  actions,
+  aside,
+  children,
+}: {
+  crumbs?: Crumb[];
+  crumbSchema?: boolean;
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  copy?: ReactNode;
+  actions?: ReactNode;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="hero-wash relative isolate overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-32 -top-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-brand-teal/15 blur-3xl"
+      />
+      <div
+        className={`marketing-shell py-10 sm:py-14 lg:py-16 ${
+          aside ? "grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14" : ""
+        }`}
+      >
+        <div className="min-w-0">
+          {crumbs ? <Breadcrumbs items={crumbs} withSchema={crumbSchema} /> : null}
+          {eyebrow ? <p className={`eyebrow ${crumbs ? "mt-6" : ""}`}>{eyebrow}</p> : null}
+          <h1 className={`page-title max-w-4xl ${eyebrow ? "mt-3" : crumbs ? "mt-6" : ""}`}>{title}</h1>
+          {copy ? <p className="lede mt-5 max-w-2xl">{copy}</p> : null}
+          {actions ? <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{actions}</div> : null}
+          {children}
+        </div>
+        {aside ? <div className="min-w-0">{aside}</div> : null}
+      </div>
+    </section>
+  );
+}
+
 /* ---------------- FAQ ---------------- */
 
 export type Faq = { q: string; a: string };
+
+export function FaqList({ faqs, openFirst = false }: { faqs: Faq[]; openFirst?: boolean }) {
+  return (
+    <div className="divide-y divide-slate-200 rounded-3xl border border-slate-200 bg-white">
+      {faqs.map((faq, index) => (
+        <details key={faq.q} className="faq-item group px-5 sm:px-7" open={openFirst && index === 0}>
+          <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-base font-bold text-ink sm:text-lg">
+            {faq.q}
+            <ChevronDown
+              aria-hidden="true"
+              className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180"
+            />
+          </summary>
+          <p className="pb-5 pr-6 leading-7 text-slate-600">{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
 
 export function FaqSection({
   faqs,
@@ -101,20 +177,7 @@ export function FaqSection({
             .
           </p>
         </div>
-        <div className="divide-y divide-slate-200 rounded-3xl border border-slate-200 bg-white">
-          {faqs.map((faq) => (
-            <details key={faq.q} className="faq-item group px-5 sm:px-7">
-              <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-base font-bold text-ink sm:text-lg">
-                {faq.q}
-                <ChevronDown
-                  aria-hidden="true"
-                  className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180"
-                />
-              </summary>
-              <p className="pb-5 pr-6 leading-7 text-slate-600">{faq.a}</p>
-            </details>
-          ))}
-        </div>
+        <FaqList faqs={faqs} />
       </div>
     </section>
   );
@@ -238,7 +301,7 @@ export function SectionHeader({
   align = "left",
 }: {
   eyebrow?: string;
-  title: string;
+  title: ReactNode;
   copy?: string;
   action?: ReactNode;
   id?: string;

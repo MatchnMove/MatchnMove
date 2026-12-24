@@ -1899,7 +1899,7 @@ function LeadsPanel({
                     type="button"
                     disabled={busyLeadId === selectedLead.id}
                     onClick={() => void handleUnlockLead(selectedLead.id)}
-                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-accentOrange px-4 text-sm font-semibold text-white transition hover:translate-y-[-1px] hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[52px] sm:px-5"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-brand-orange px-4 text-sm font-semibold text-ink transition hover:translate-y-[-1px] hover:bg-[#f7a92e] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[52px] sm:px-5"
                   >
                     {busyLeadId === selectedLead.id
                       ? t("moverDashboard.openingLead")

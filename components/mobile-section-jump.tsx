@@ -36,7 +36,7 @@ export function MobileSectionJump({ targetId, label }: MobileSectionJumpProps) {
     <a
       href={`#${targetId}`}
       aria-label={label}
-      className={`fixed bottom-5 right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#0f172a,#17324f)] text-white shadow-[0_22px_44px_-24px_rgba(15,23,42,0.72)] transition duration-200 hover:translate-y-[-1px] hover:shadow-[0_28px_52px_-24px_rgba(15,23,42,0.82)] lg:hidden ${
+      className={`fixed bottom-5 right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-lift transition duration-200 hover:bg-ink-700 lg:hidden ${
         isVisible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
