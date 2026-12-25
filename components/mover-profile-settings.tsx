@@ -3,31 +3,17 @@
 import {
   ChangeEvent,
   useEffect,
-  useMemo,
   useRef,
   useState,
   useTransition,
   type HTMLAttributes,
 } from "react";
-import {
-  CheckCircle2,
-  FileText,
-  LoaderCircle,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  Trash2,
-  X,
-} from "lucide-react";
-import Link from "next/link";
-import { MOVING_SERVICES } from "@/lib/profile-trust";
-import { NZ_SERVICE_AREAS } from "@/lib/nz-regions";
+import { Check, FileText, LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { MoverLogoUpload } from "@/components/mover-logo-upload";
-import { NzRegionSelector } from "@/components/nz-region-selector";
-import {
-  formatServiceAreaLabel,
-  sanitiseNzServiceAreas,
-} from "@/lib/nz-regions";
+import { Notice, PageHeader, Panel, Pill, type Tone } from "@/components/partner-dashboard/kit";
+import { RegionPicker } from "@/components/partner-dashboard/region-picker";
+import { MOVING_SERVICES } from "@/lib/profile-trust";
+import { NZ_SERVICE_AREAS, formatServiceAreaLabel, sanitiseNzServiceAreas } from "@/lib/nz-regions";
 import { cx } from "@/lib/utils";
 
 type ReadinessCheck = {
@@ -102,10 +88,13 @@ export type MoverProfileState = {
   };
 };
 
+/** Where a link elsewhere in the dashboard should land on this page. */
+export type ProfileFocusSection = "profile" | "regions" | "documents";
+
 type Props = {
   profile: MoverProfileState;
   onProfileChange: (profile: MoverProfileState) => void;
-  focusSection?: "profile" | "documents" | null;
+  focusSection?: ProfileFocusSection | null;
   onFocusHandled?: () => void;
   onOpenSecurity?: () => void;
 };
@@ -259,7 +248,7 @@ function inferReadiness(profile: MoverProfileState) {
       label: profile.serviceAreas.length
         ? `${profile.serviceAreas.length} selected`
         : "Add regions",
-      title: "Choose service areas",
+      title: "Choose your regions",
       description:
         "Select the NZ regions your team actively covers so leads are matched correctly.",
       destination: "profile",
@@ -307,6 +296,15 @@ function inferReadiness(profile: MoverProfileState) {
   };
 }
 
+/** A dropped connection becomes an ordinary error message instead of a crash. */
+async function request(url: string, init?: RequestInit) {
+  try {
+    return await fetch(url, init);
+  } catch {
+    return Response.json({ error: "We couldn't reach the server. Check your connection and try again." }, { status: 503 });
+  }
+}
+
 function withReadiness(
   profile: MoverProfileState,
   readiness?: MoverProfileState["readiness"],
@@ -316,8 +314,8 @@ function withReadiness(
 
 function getDocumentVerificationLabel(status: string) {
   if (status === "APPROVED") return "Approved";
-  if (status === "REJECTED") return "Rejected";
-  return "Pending review";
+  if (status === "REJECTED") return "Not accepted";
+  return "Being checked";
 }
 
 export function MoverProfileSettings({
@@ -330,6 +328,9 @@ export function MoverProfileSettings({
   const editableServiceAreas = sanitiseNzServiceAreas(profile.serviceAreas);
   const profileSectionRef = useRef<HTMLElement | null>(null);
   const documentsSectionRef = useRef<HTMLElement | null>(null);
+  const regionsRef = useRef<HTMLDivElement | null>(null);
+  const logoRef = useRef<HTMLDivElement | null>(null);
+  const [nowMs] = useState(() => Date.now());
   const [form, setForm] = useState({
     businessDescription: profile.businessDescription,
     operatingRegion: profile.operatingRegion ?? "",
@@ -344,7 +345,7 @@ export function MoverProfileSettings({
       profile.yearsOperating === null ? "" : String(profile.yearsOperating),
     serviceAreas: editableServiceAreas,
   });
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(focusSection === "regions");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [documentType, setDocumentType] = useState<
@@ -371,17 +372,21 @@ export function MoverProfileSettings({
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
   const selectedDocumentType = DOCUMENT_TYPE_DETAILS[documentType];
 
-  const readinessItems = useMemo(
-    () => profile.readiness.checks,
-    [profile.readiness.checks],
-  );
+  const nzbnStatus: { label: string; tone: Tone } =
+    profile.nzbnVerificationStatus === "VERIFIED"
+      ? { label: "Confirmed", tone: "good" }
+      : profile.nzbnVerificationStatus === "PENDING_REVIEW"
+        ? { label: "Our team is checking it", tone: "new" }
+        : profile.nzbnVerificationStatus === "FAILED"
+          ? { label: "Couldn't confirm it", tone: "bad" }
+          : { label: "Not checked yet", tone: "neutral" };
 
   useEffect(() => {
     let active = true;
     setDocumentError(null);
 
     startLoadingDocuments(async () => {
-      const response = await fetch(
+      const response = await request(
         `/api/mover/profile/documents?type=${documentType}`,
         { cache: "no-store" },
       );
@@ -411,10 +416,14 @@ export function MoverProfileSettings({
   useEffect(() => {
     if (!focusSection) return;
 
-    const target =
-      focusSection === "documents"
-        ? documentsSectionRef.current
-        : profileSectionRef.current;
+    // "Profile" opens the top of the page, where the badge checklist sits.
+    if (focusSection === "profile") {
+      window.scrollTo({ top: 0 });
+      onFocusHandled?.();
+      return;
+    }
+
+    const target = focusSection === "documents" ? documentsSectionRef.current : regionsRef.current;
     if (!target) return;
 
     target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -438,11 +447,11 @@ export function MoverProfileSettings({
     );
     if (hasAuthorityInput) {
       if (form.authorizedRepresentativeName.trim().length < 2)
-        return "Enter the authorised representative's name.";
+        return "Enter the name of the person responsible for these details.";
       if (form.authorizedRepresentativeRole.trim().length < 2)
-        return "Enter the authorised representative's role.";
+        return "Enter that person's role, for example owner or manager.";
       if (!form.authorityConfirmed)
-        return "Confirm that you are authorised to submit these business details.";
+        return "Tick the box to confirm you are authorised to give these details.";
     }
 
     if (form.yearsOperating.trim()) {
@@ -452,7 +461,7 @@ export function MoverProfileSettings({
     }
 
     if (!form.serviceAreas.length)
-      return "Choose at least one coverage region.";
+      return "Choose at least one region.";
     if (form.businessDescription.trim().length > BUSINESS_DESCRIPTION_LIMIT)
       return `Business description must be ${BUSINESS_DESCRIPTION_LIMIT} characters or less.`;
 
@@ -476,27 +485,39 @@ export function MoverProfileSettings({
     });
   }
 
-  function openReadinessDestination(
-    destination: ReadinessCheck["destination"],
-  ) {
-    if (destination === "security") {
+  function startEditing() {
+    resetForm();
+    setError(null);
+    setSuccess(null);
+    setEditing(true);
+  }
+
+  function cancelEditing() {
+    resetForm();
+    setError(null);
+    setEditing(false);
+  }
+
+  function openReadinessCheck(check: ReadinessCheck) {
+    if (check.destination === "security") {
       onOpenSecurity?.();
       return;
     }
-
-    const target =
-      destination === "documents"
-        ? documentsSectionRef.current
-        : profileSectionRef.current;
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    target?.focus({ preventScroll: true });
-
-    if (destination === "profile") {
-      setEditing(true);
-      setError(null);
-      setSuccess(null);
-      resetForm();
-    }
+    const editsProfile = check.destination === "profile" && check.key !== "logo";
+    if (editsProfile && !editing) startEditing();
+    // Wait for the edit fields to appear before scrolling to them.
+    window.requestAnimationFrame(() => {
+      const target =
+        check.key === "logo"
+          ? logoRef.current
+          : check.destination === "documents"
+            ? documentsSectionRef.current
+            : check.key === "serviceAreas"
+              ? regionsRef.current
+              : profileSectionRef.current;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      target?.focus({ preventScroll: true });
+    });
   }
 
   function saveProfile() {
@@ -525,7 +546,7 @@ export function MoverProfileSettings({
     };
 
     startSaving(async () => {
-      const response = await fetch("/api/mover/profile", {
+      const response = await request("/api/mover/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -561,12 +582,10 @@ export function MoverProfileSettings({
           nzbn: data?.nzbn ?? payload.nzbn,
           nzbnVerificationStatus:
             data?.nzbnVerificationStatus ?? profile.nzbnVerificationStatus,
-          nzbnRegisteredName:
-            data?.nzbnRegisteredName ?? profile.nzbnRegisteredName,
+          nzbnRegisteredName: data?.nzbnRegisteredName ?? null,
           nzbnEntityStatus: data?.nzbnEntityStatus ?? profile.nzbnEntityStatus,
-          nzbnVerifiedAt: data?.nzbnVerifiedAt ?? profile.nzbnVerifiedAt,
-          nzbnVerificationError:
-            data?.nzbnVerificationError ?? profile.nzbnVerificationError,
+          nzbnVerifiedAt: data?.nzbnVerifiedAt ?? null,
+          nzbnVerificationError: data?.nzbnVerificationError ?? null,
           yearsOperating:
             typeof data?.yearsOperating === "number" ||
             data?.yearsOperating === null
@@ -590,7 +609,8 @@ export function MoverProfileSettings({
 
       onProfileChange(nextProfile);
       setEditing(false);
-      setSuccess("Profile details saved.");
+      setSuccess(nextProfile.canAccessLeads && !profile.canAccessLeads ? "Saved. You're now set up to receive leads." : "Your profile is saved.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
@@ -628,7 +648,7 @@ export function MoverProfileSettings({
       }
 
       startUploading(async () => {
-        const response = await fetch("/api/mover/profile/documents", {
+        const response = await request("/api/mover/profile/documents", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -664,7 +684,7 @@ export function MoverProfileSettings({
             ...current.filter((document) => document.id !== data.document!.id),
           ]);
         }
-        setDocumentSuccess("Document uploaded for verification review.");
+        setDocumentSuccess("Uploaded. Our team will check it.");
         setDocumentExpiry("");
       });
     };
@@ -677,7 +697,7 @@ export function MoverProfileSettings({
     setPhoneVerificationError(null);
     setPhoneVerificationMessage(null);
     try {
-      const response = await fetch("/api/mover/phone/send", { method: "POST" });
+      const response = await request("/api/mover/phone/send", { method: "POST" });
       const data = (await response.json().catch(() => null)) as {
         error?: string;
         developmentCode?: string;
@@ -702,7 +722,7 @@ export function MoverProfileSettings({
     setIsVerifyingPhone(true);
     setPhoneVerificationError(null);
     try {
-      const response = await fetch("/api/mover/phone/verify", {
+      const response = await request("/api/mover/phone/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: phoneCode }),
@@ -730,7 +750,7 @@ export function MoverProfileSettings({
     setDocumentSuccess(null);
 
     try {
-      const response = await fetch(`/api/mover/profile/documents/${id}`, {
+      const response = await request(`/api/mover/profile/documents/${id}`, {
         method: "DELETE",
       });
       const data = (await response.json().catch(() => null)) as {
@@ -763,796 +783,304 @@ export function MoverProfileSettings({
     }
   }
 
-  return (
-    <div
-      className={cx(
-        "grid gap-3 sm:gap-4",
-        profile.readiness.isLive
-          ? ""
-          : "2xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.88fr)]",
-      )}
-    >
-      <div
-        className={cx(
-          "space-y-3 sm:space-y-4",
-          profile.readiness.isLive ? "" : "order-2 2xl:order-1",
-        )}
-      >
-        <section
-          ref={profileSectionRef}
-          tabIndex={-1}
-          className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 sm:rounded-[30px] sm:p-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 sm:text-sm">
-                Business details
-              </p>
-              <h2 className="mt-1 text-xl font-black tracking-[-0.05em] text-slate-950 sm:text-2xl">
-                Company profile
-              </h2>
-            </div>
-            {!editing ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(true);
-                  setError(null);
-                  setSuccess(null);
-                  resetForm();
-                }}
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                <Pencil className="h-4 w-4" />
-                Edit
-              </button>
-            ) : (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditing(false);
-                    setError(null);
-                    setSuccess(null);
-                    resetForm();
-                  }}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                >
-                  <X className="h-4 w-4" />
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={saveProfile}
-                  disabled={isSaving}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:translate-y-[-1px] disabled:opacity-70"
-                >
-                  {isSaving ? (
-                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4" />
-                  )}
-                  {isSaving ? "Saving..." : "Save changes"}
-                </button>
-              </div>
-            )}
-          </div>
-          {success ? (
-            <p className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
-              {success}
-            </p>
-          ) : null}
-          {error ? (
-            <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
-              {error}
-            </p>
-          ) : null}
+  const missingChecks = profile.readiness.checks.filter((check) => !check.complete).length;
 
-          <div className="mt-3 grid gap-2 sm:mt-4 sm:gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <EditableField
-              label="Contact name"
-              value={form.contactPerson}
-              editing={editing}
-              onChange={(value) =>
-                setForm((current) => ({ ...current, contactPerson: value }))
-              }
-              placeholder="Primary contact"
-            />
-            <EditableField
-              label="Phone number"
-              value={form.phone}
-              editing={editing}
-              onChange={(value) =>
-                setForm((current) => ({ ...current, phone: value }))
-              }
-              placeholder="+64..."
-            />
-            <EditableField
-              label="NZBN"
-              value={form.nzbn}
-              editing={editing}
-              onChange={(value) =>
-                setForm((current) => ({ ...current, nzbn: value }))
-              }
-              placeholder="13-digit NZBN"
-            />
-            <EditableField
-              label="Years operating"
-              value={form.yearsOperating}
-              editing={editing}
-              onChange={(value) =>
-                setForm((current) => ({ ...current, yearsOperating: value }))
-              }
-              placeholder="Years supplied by your company"
-              inputMode="numeric"
-            />
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Business profile"
+        copy="We use your contact details and regions to send you leads. The rest is what customers see about you."
+        action={
+          editing ? undefined : (
+            <button type="button" onClick={startEditing} className="dash-btn dash-btn-primary">
+              <Pencil aria-hidden="true" className="h-4 w-4" />
+              Edit profile
+            </button>
+          )
+        }
+      />
+      {success ? <Notice tone="success" onClose={() => setSuccess(null)}>{success}</Notice> : null}
+
+      {!profile.readiness.isLive ? (
+        <Panel
+          title="Your verified badge"
+          copy={`${missingChecks} ${missingChecks === 1 ? "thing" : "things"} left to earn it. This is optional and doesn't affect the leads you get.`}
+        >
+          <ul className="mt-4 divide-y divide-[#e6ecf3] border-t border-[#e6ecf3]">
+            {profile.readiness.checks.map((check) => (
+              <li key={check.key} className="flex flex-col gap-3 py-3.5 last:pb-0 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <span aria-hidden="true" className={cx("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2", check.complete ? "border-brand-teal bg-brand-teal text-white" : "border-slate-300 bg-white text-transparent")}>
+                    <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className={cx("text-base font-bold leading-6", check.complete ? "text-slate-500" : "text-ink")}>
+                      {check.title}
+                      <span className="sr-only">{check.complete ? ", done" : ", not done yet"}</span>
+                    </p>
+                    {!check.complete ? <p className="dash-copy">{check.description}</p> : null}
+                  </div>
+                </div>
+                {!check.complete ? (
+                  <button type="button" onClick={() => openReadinessCheck(check)} className="dash-btn dash-btn-quiet shrink-0 self-start sm:self-center">
+                    {check.key === "docs" ? "Add documents" : check.key === "logo" ? "Add a logo" : check.key === "email" ? "Confirm email" : check.key === "serviceAreas" ? "Choose regions" : "Add details"}
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
+
+      <section ref={profileSectionRef} tabIndex={-1} aria-label="Company details" className="scroll-mt-6 space-y-6 outline-none">
+        <Panel title="Contact and regions" copy="Who we call, and which customers we match you with.">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <EditableField label="Contact name" value={form.contactPerson} editing={editing} autoComplete="name" onChange={(value) => setForm((current) => ({ ...current, contactPerson: value }))} />
+            <EditableField label="Phone number" value={form.phone} editing={editing} type="tel" autoComplete="tel" onChange={(value) => setForm((current) => ({ ...current, phone: value }))} />
           </div>
 
           {profile.phoneVerificationRequired ? (
-            <div className="mt-3 rounded-[20px] border border-slate-200 bg-slate-50 p-3 sm:mt-4 sm:rounded-[24px] sm:p-4">
+            <div className="mt-5 rounded-2xl bg-brand-mist p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                    Phone verification
-                  </p>
-                  <p className="mt-2 text-sm font-semibold text-slate-900">
-                    {profile.phoneVerifiedAt
-                      ? "Verified"
-                      : "Verification required"}
-                  </p>
-                </div>
+                <p className="font-bold text-ink">{profile.phoneVerifiedAt ? "Phone number confirmed" : "Confirm your phone number"}</p>
                 {!profile.phoneVerifiedAt ? (
-                  <button
-                    type="button"
-                    onClick={() => void sendPhoneCode()}
-                    disabled={isSendingPhoneCode || editing}
-                    className="rounded-2xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"
-                  >
-                    {isSendingPhoneCode ? "Sending..." : "Send SMS code"}
+                  <button type="button" onClick={() => void sendPhoneCode()} disabled={isSendingPhoneCode || editing} className="dash-btn dash-btn-quiet">
+                    {isSendingPhoneCode ? "Sending" : "Text me a code"}
                   </button>
                 ) : null}
               </div>
               {!profile.phoneVerifiedAt ? (
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <input
-                    value={phoneCode}
-                    onChange={(event) =>
-                      setPhoneCode(
-                        event.target.value.replace(/\D/g, "").slice(0, 6),
-                      )
-                    }
-                    inputMode="numeric"
-                    placeholder="6-digit code"
-                    className="min-h-[44px] flex-1 rounded-2xl border border-slate-300 bg-white px-4 text-sm outline-none focus:border-sky-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void verifyPhoneCode()}
-                    disabled={isVerifyingPhone || phoneCode.length !== 6}
-                    className="min-h-[44px] rounded-2xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50"
-                  >
-                    {isVerifyingPhone ? "Checking..." : "Verify phone"}
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                  <input value={phoneCode} onChange={(event) => setPhoneCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" aria-label="6-digit code" placeholder="6-digit code" className="dash-input flex-1" />
+                  <button type="button" onClick={() => void verifyPhoneCode()} disabled={isVerifyingPhone || phoneCode.length !== 6} className="dash-btn dash-btn-dark">
+                    {isVerifyingPhone ? "Checking" : "Confirm phone"}
                   </button>
                 </div>
               ) : null}
-              {editing ? (
-                <p className="mt-2 text-xs text-amber-700">
-                  Save phone changes before requesting a code. Changing the
-                  number removes its verified status.
-                </p>
-              ) : null}
-              {phoneVerificationMessage ? (
-                <p className="mt-2 text-sm font-semibold text-emerald-700">
-                  {phoneVerificationMessage}
-                </p>
-              ) : null}
-              {phoneVerificationError ? (
-                <p className="mt-2 text-sm font-semibold text-rose-700">
-                  {phoneVerificationError}
-                </p>
-              ) : null}
+              {editing ? <p className="dash-copy mt-3">Save your phone number before asking for a code. A new number needs to be confirmed again.</p> : null}
+              {phoneVerificationMessage ? <Notice tone="success" className="mt-3">{phoneVerificationMessage}</Notice> : null}
+              {phoneVerificationError ? <Notice tone="error" className="mt-3">{phoneVerificationError}</Notice> : null}
             </div>
           ) : null}
 
-          <div className="mt-3 rounded-[20px] border border-slate-200 bg-slate-50 p-3 sm:mt-4 sm:rounded-[24px] sm:p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              NZBN verification
-            </p>
-            <p className="mt-2 text-sm font-semibold text-slate-900">
-              {profile.nzbnVerificationStatus === "VERIFIED"
-                ? `Verified${profile.nzbnRegisteredName ? ` as ${profile.nzbnRegisteredName}` : ""}`
-                : profile.nzbnVerificationStatus === "PENDING_REVIEW"
-                  ? "Submitted for manual review"
-                  : profile.nzbnVerificationStatus === "FAILED"
-                    ? "Verification failed"
-                    : "Not verified yet"}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              {profile.nzbnVerificationError ||
-                "Your NZBN is checked against the NZBN Register. If the name cannot be matched automatically, Match 'n Move will review the submitted business evidence before the profile goes live."}
-            </p>
-          </div>
-
-          <div className="mt-3 rounded-[20px] border border-slate-200 bg-slate-50 p-3 sm:mt-4 sm:rounded-[24px] sm:p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Authorised representative
-            </p>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Name the person authorised to submit, update, and certify this
-              mover&apos;s business information.
-            </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <EditableField
-                label="Representative name"
-                value={form.authorizedRepresentativeName}
-                editing={editing}
-                onChange={(value) =>
-                  setForm((current) => ({
-                    ...current,
-                    authorizedRepresentativeName: value,
-                  }))
-                }
-                placeholder="Full legal name"
-              />
-              <EditableField
-                label="Role or title"
-                value={form.authorizedRepresentativeRole}
-                editing={editing}
-                onChange={(value) =>
-                  setForm((current) => ({
-                    ...current,
-                    authorizedRepresentativeRole: value,
-                  }))
-                }
-                placeholder="Director, owner, manager..."
-              />
-            </div>
+          <div ref={regionsRef} tabIndex={-1} className="mt-6 scroll-mt-6 outline-none">
             {editing ? (
-              <label className="mt-3 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={form.authorityConfirmed}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      authorityConfirmed: event.target.checked,
-                    }))
-                  }
-                  className="mt-1 h-4 w-4 rounded border-slate-300"
-                />
-                I confirm I am authorised by this business to submit and
-                maintain these verification details.
-              </label>
-            ) : (
-              <p className="mt-3 text-sm font-semibold text-emerald-700">
-                {profile.authorityDeclaredAt
-                  ? "Authority declaration recorded"
-                  : "Authority declaration required"}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-3 rounded-[20px] border border-slate-200 bg-slate-50 p-3 sm:mt-4 sm:rounded-[24px] sm:p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                  Business description
-                </p>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                  This appears on the public movers page so customers can learn
-                  about your business before requesting quotes.
-                </p>
-              </div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-                {form.businessDescription.length}/{BUSINESS_DESCRIPTION_LIMIT}
-              </p>
-            </div>
-
-            {editing ? (
-              <textarea
-                value={form.businessDescription}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    businessDescription: event.target.value.slice(
-                      0,
-                      BUSINESS_DESCRIPTION_LIMIT,
-                    ),
-                  }))
-                }
-                rows={6}
-                maxLength={BUSINESS_DESCRIPTION_LIMIT}
-                className="mt-3 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition focus:border-slate-500"
-                placeholder="Tell customers about your team, the areas you cover, and what makes your moving service stand out."
+              <RegionPicker
+                value={form.serviceAreas}
+                onChange={(serviceAreas) => setForm((current) => ({ ...current, serviceAreas }))}
+                legend="Where do you work?"
+                hint="Choose every region you pick up from or deliver to. We only send leads from these."
               />
             ) : (
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                {profile.businessDescription ||
-                  "Add a short public summary so customers can get a feel for your business."}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-3 rounded-[20px] border border-slate-200 bg-slate-50 p-3 sm:mt-4 sm:rounded-[24px] sm:p-4">
-            <div className="mb-6">
-              <h3 className="font-semibold">Public profile completeness</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                New directory profiles need an operating location, services and
-                a meaningful description of at least 80 characters, alongside
-                contact and coverage information. Existing listings are flagged
-                for owner review while they are completed.
-              </p>
-              <label className="mt-4 block text-sm font-semibold">
-                Operating location
-                {editing ? (
-                  <select
-                    value={form.operatingRegion}
-                    onChange={(e) =>
-                      setForm((current) => ({
-                        ...current,
-                        operatingRegion: e.target.value,
-                      }))
-                    }
-                    className="mt-2 block w-full rounded-xl border border-slate-300 bg-white p-3"
-                  >
-                    <option value="">Select region</option>
-                    {NZ_SERVICE_AREAS.map((area) => (
-                      <option key={area}>{area}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <span className="mt-2 block font-normal">
-                    {profile.operatingRegion || "Not supplied"}
-                  </span>
-                )}
-              </label>
-              <fieldset className="mt-5">
-                <legend className="text-sm font-semibold">
-                  Moving services supplied by your company
-                </legend>
-                {editing ? (
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {MOVING_SERVICES.map((service) => (
-                      <label
-                        key={service}
-                        className="flex items-center gap-3 text-sm"
-                      >
-                        <input
-                          type="checkbox"
-                          className="h-5 w-5"
-                          checked={form.movingServices.includes(service)}
-                          onChange={(e) =>
-                            setForm((current) => ({
-                              ...current,
-                              movingServices: e.target.checked
-                                ? [...current.movingServices, service]
-                                : current.movingServices.filter(
-                                    (s) => s !== service,
-                                  ),
-                            }))
-                          }
-                        />
-                        {service}
-                      </label>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-2 text-sm">
-                    {profile.movingServices?.join(" \u00b7 ") || "Not supplied"}
-                  </p>
-                )}
-              </fieldset>
-              <Link
-                href="/mover/reviews"
-                className="mt-4 inline-block py-2 text-sm font-semibold text-teal-700 underline"
-              >
-                Manage customer review responses
-              </Link>
-            </div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Coverage regions
-            </p>
-            {editing ? (
-              <NzRegionSelector
-                selectedRegions={form.serviceAreas}
-                onChange={(regions) =>
-                  setForm((current) => ({ ...current, serviceAreas: regions }))
-                }
-                className="mt-3 border-none bg-transparent p-0"
-                title="Coverage regions"
-                description="Pick the NZ regions your team actively covers so customer leads are matched to the right mover."
-              />
-            ) : (
-              <div className="mt-3 flex flex-wrap gap-2">
+              <>
+                <p className="dash-label">Where you work</p>
                 {profile.serviceAreas.length ? (
-                  profile.serviceAreas.map((area) => (
-                    <span
-                      key={area}
-                      className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm"
-                    >
-                      {formatServiceAreaLabel(area)}
-                    </span>
-                  ))
-                ) : (
-                  <p className="text-sm text-slate-500">
-                    Add coverage regions.
-                  </p>
-                )}
-              </div>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {profile.serviceAreas.map((area) => <li key={area} className="rounded-lg bg-[#e2f4f1] px-3 py-1.5 text-[0.95rem] font-bold text-[#0f5f55]">{formatServiceAreaLabel(area)}</li>)}
+                  </ul>
+                ) : <p className="mt-1 text-base font-semibold text-slate-500">No regions chosen yet. You need at least one to get leads.</p>}
+              </>
             )}
-            {!editing ? (
-              <p className="mt-2 text-xs text-slate-500">
-                Coverage is now managed by official NZ region selection.
-              </p>
-            ) : null}
           </div>
-        </section>
+        </Panel>
 
+        <Panel title="About your business" copy="Customers read this on your public profile.">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            {editing ? (
+              <label className="block text-[0.95rem] font-bold text-ink">
+                Where you&apos;re based
+                <select value={form.operatingRegion} onChange={(event) => setForm((current) => ({ ...current, operatingRegion: event.target.value }))} className="dash-input mt-2 font-normal">
+                  <option value="">Choose a region</option>
+                  {NZ_SERVICE_AREAS.map((area) => <option key={area}>{area}</option>)}
+                </select>
+              </label>
+            ) : <ReadField label="Where you're based" value={profile.operatingRegion} />}
+            <EditableField label="Years in business" value={form.yearsOperating} editing={editing} inputMode="numeric" onChange={(value) => setForm((current) => ({ ...current, yearsOperating: value }))} />
+          </div>
+
+          <div className="mt-6">
+            {editing ? (
+              <fieldset>
+                <legend className="text-[0.95rem] font-bold text-ink">What you offer</legend>
+                <div className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                  {MOVING_SERVICES.map((service) => (
+                    <label key={service} className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[0.95rem] font-semibold text-ink">
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 shrink-0 accent-brand-teal"
+                        checked={form.movingServices.includes(service)}
+                        onChange={(event) => setForm((current) => ({
+                          ...current,
+                          movingServices: event.target.checked ? [...current.movingServices, service] : current.movingServices.filter((item) => item !== service),
+                        }))}
+                      />
+                      {service}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ) : <ReadField label="What you offer" value={profile.movingServices?.join(", ")} />}
+          </div>
+
+          <div className="mt-6">
+            {editing ? (
+              <label className="block text-[0.95rem] font-bold text-ink">
+                Describe your business
+                <textarea
+                  value={form.businessDescription}
+                  onChange={(event) => setForm((current) => ({ ...current, businessDescription: event.target.value.slice(0, BUSINESS_DESCRIPTION_LIMIT) }))}
+                  rows={5}
+                  maxLength={BUSINESS_DESCRIPTION_LIMIT}
+                  className="dash-input mt-2 resize-y font-normal leading-7"
+                  placeholder="Your team, the areas you cover and what customers can expect."
+                />
+                <span className="mt-1.5 block text-sm font-normal text-slate-500">
+                  Write at least 80 characters. {form.businessDescription.length} of {BUSINESS_DESCRIPTION_LIMIT} used.
+                </span>
+              </label>
+            ) : <ReadField label="Description" value={profile.businessDescription} prose />}
+          </div>
+        </Panel>
+
+        <Panel title="Business check" copy="We use this to confirm your company is real. Customers only see the badge.">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <EditableField label="NZBN (13 digits)" value={form.nzbn} editing={editing} inputMode="numeric" onChange={(value) => setForm((current) => ({ ...current, nzbn: value }))} />
+            <div>
+              <p className="dash-label">NZBN status</p>
+              <p className="mt-1.5"><Pill tone={nzbnStatus.tone}>{nzbnStatus.label}</Pill></p>
+              {profile.nzbnVerificationStatus === "VERIFIED" && profile.nzbnRegisteredName ? <p className="dash-copy mt-1.5">Registered as {profile.nzbnRegisteredName}</p> : null}
+              {profile.nzbnVerificationError ? <p className="dash-copy mt-1.5">{profile.nzbnVerificationError}</p> : null}
+            </div>
+            <EditableField label="Person responsible for these details" value={form.authorizedRepresentativeName} editing={editing} autoComplete="name" onChange={(value) => setForm((current) => ({ ...current, authorizedRepresentativeName: value }))} />
+            <EditableField label="Their role" value={form.authorizedRepresentativeRole} editing={editing} placeholder="Owner, director or manager" onChange={(value) => setForm((current) => ({ ...current, authorizedRepresentativeRole: value }))} />
+          </div>
+          {editing ? (
+            <label className="mt-5 flex cursor-pointer items-start gap-3">
+              <input type="checkbox" checked={form.authorityConfirmed} onChange={(event) => setForm((current) => ({ ...current, authorityConfirmed: event.target.checked }))} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-teal" />
+              <span className="dash-copy">I confirm this business has authorised me to submit and look after these details.</span>
+            </label>
+          ) : <p className="dash-copy mt-5">{profile.authorityDeclaredAt ? "You've confirmed you're authorised to give these details." : "You still need to confirm you're authorised to give these details."}</p>}
+        </Panel>
+
+        {editing ? (
+          <div className="sticky bottom-[calc(70px+env(safe-area-inset-bottom))] z-20 rounded-2xl border border-[#c9d4e2] bg-white p-3 shadow-lift sm:p-4 lg:bottom-4">
+            {error ? <Notice tone="error" className="mb-3">{error}</Notice> : null}
+            <div className="flex gap-3 sm:justify-end">
+              <button type="button" onClick={cancelEditing} disabled={isSaving} className="dash-btn dash-btn-quiet flex-1 sm:flex-none">Cancel</button>
+              <button type="button" onClick={saveProfile} disabled={isSaving} className="dash-btn dash-btn-primary flex-1 sm:flex-none">
+                {isSaving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
+                {isSaving ? "Saving" : "Save changes"}
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      <div ref={logoRef} tabIndex={-1} className="scroll-mt-6 outline-none">
         <MoverLogoUpload
           initialLogoUrl={profile.logoUrl}
           onSaved={({ logoUrl, readiness }) => {
-            onProfileChange(
-              withReadiness(
-                { ...profile, logoUrl },
-                readiness as MoverProfileState["readiness"] | undefined,
-              ),
-            );
-            setSuccess("Logo saved.");
-            setError(null);
+            onProfileChange(withReadiness({ ...profile, logoUrl }, readiness as MoverProfileState["readiness"] | undefined));
           }}
         />
+      </div>
 
-        <section
-          ref={documentsSectionRef}
-          tabIndex={-1}
-          className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 sm:rounded-[30px] sm:p-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 sm:text-sm">
-                Business docs
-              </p>
-              <h2 className="mt-1 text-xl font-black tracking-[-0.05em] text-slate-950 sm:text-2xl">
-                Documents
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={documentType}
-                onChange={(event) =>
-                  setDocumentType(event.target.value as typeof documentType)
-                }
-                className="rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 outline-none"
-              >
+      <section ref={documentsSectionRef} tabIndex={-1} aria-label="Documents" className="scroll-mt-6 outline-none">
+        <Panel title="Documents" copy="Add your insurance and proof of your NZBN to earn the verified badge. Our team checks each one, and customers never see them.">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="block text-[0.95rem] font-bold text-ink">
+              What are you adding?
+              <select value={documentType} onChange={(event) => setDocumentType(event.target.value as typeof documentType)} className="dash-input mt-2 font-normal">
                 <option value="INSURANCE">Insurance</option>
                 <option value="NZBN_PROOF">NZBN proof</option>
-                <option value="LICENCE">Licence</option>
-                <option value="OTHER">Other</option>
+                <option value="LICENCE">Licence (optional)</option>
+                <option value="OTHER">Something else (optional)</option>
               </select>
-              {documentType === "INSURANCE" ? (
-                <label className="flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700">
-                  Expires
-                  <input
-                    type="date"
-                    value={documentExpiry}
-                    min={new Date(Date.now() + 86_400_000)
-                      .toISOString()
-                      .slice(0, 10)}
-                    onChange={(event) => setDocumentExpiry(event.target.value)}
-                    className="bg-transparent text-sm outline-none"
-                  />
-                </label>
-              ) : null}
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:translate-y-[-1px]">
-                {isUploading ? (
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Plus className="h-4 w-4" />
-                )}
-                {isUploading ? "Uploading..." : "Upload document"}
-                <input
-                  type="file"
-                  accept=".pdf,image/png,image/jpeg,image/webp"
-                  className="hidden"
-                  onChange={handleDocumentChange}
-                  disabled={isUploading}
-                />
+            </label>
+            {documentType === "INSURANCE" ? (
+              <label className="block text-[0.95rem] font-bold text-ink">
+                When does the policy end?
+                <input type="date" value={documentExpiry} min={new Date(nowMs + 86_400_000).toISOString().slice(0, 10)} onChange={(event) => setDocumentExpiry(event.target.value)} className="dash-input mt-2 font-normal" />
               </label>
-            </div>
+            ) : null}
           </div>
-
-          <div className="mt-3 rounded-[20px] border border-slate-200 bg-[linear-gradient(180deg,#f8fbff_0%,#ffffff_100%)] p-3 shadow-sm sm:mt-4 sm:rounded-[24px] sm:p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 sm:text-sm">
-              {selectedDocumentType.title}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              {selectedDocumentType.description}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {selectedDocumentType.examples.map((example) => (
-                <span
-                  key={example}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm"
-                >
-                  {example}
-                </span>
-              ))}
-            </div>
+          <div className="mt-4 rounded-2xl bg-brand-mist p-4">
+            <p className="dash-copy">{selectedDocumentType.description}</p>
+            <p className="dash-copy mt-2"><strong className="font-bold text-ink">For example:</strong> {selectedDocumentType.examples.join(", ")}.</p>
           </div>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label className={cx("dash-btn dash-btn-dark cursor-pointer focus-within:ring-4 focus-within:ring-sky-200", isUploading && "opacity-60")}>
+              {isUploading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {isUploading ? "Uploading" : "Choose a file"}
+              <input type="file" accept=".pdf,image/png,image/jpeg,image/webp" className="sr-only" onChange={handleDocumentChange} disabled={isUploading} />
+            </label>
+            <p className="dash-copy">PDF or photo, up to 4MB.</p>
+          </div>
+          {documentSuccess ? <Notice tone="success" className="mt-4">{documentSuccess}</Notice> : null}
+          {documentError ? <Notice tone="error" className="mt-4">{documentError}</Notice> : null}
 
-          <div className="mt-3 space-y-2 sm:mt-4 sm:space-y-3">
-            {isLoadingDocuments ? (
-              <div className="flex min-h-[120px] items-center justify-center rounded-[20px] border border-slate-200 bg-slate-50 sm:rounded-[24px]">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                  Loading documents...
-                </div>
-              </div>
-            ) : categoryDocuments.length ? (
-              categoryDocuments.map((document) => (
-                <div
-                  key={document.id}
-                  className="flex flex-col gap-3 rounded-[20px] border border-slate-200 bg-slate-50 p-3 sm:rounded-[24px] sm:p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-2xl bg-white p-3 text-slate-700 shadow-sm">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {document.fileName}
-                      </p>
-                      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                        {document.type.replaceAll("_", " ")}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-500">
+          <h3 className="mt-6 text-base font-extrabold text-ink">{selectedDocumentType.title} files</h3>
+          {isLoadingDocuments ? (
+            <p role="status" className="dash-copy mt-2 flex items-center gap-2"><LoaderCircle className="h-4 w-4 animate-spin" />Loading your files</p>
+          ) : categoryDocuments.length ? (
+            <ul className="mt-2 divide-y divide-[#e6ecf3] border-t border-[#e6ecf3]">
+              {categoryDocuments.map((document) => (
+                <li key={document.id} className="flex flex-col gap-3 py-4 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <FileText aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" />
+                    <div className="min-w-0">
+                      <p className="break-words text-base font-bold leading-6 text-ink">{document.fileName}</p>
+                      <p className="mt-0.5 text-sm text-slate-500">
                         {formatFileSize(document.fileSize)}
+                        {document.expiresAt ? `, ends ${new Intl.DateTimeFormat("en-NZ", { dateStyle: "medium" }).format(new Date(document.expiresAt))}` : ""}
                       </p>
-                      {document.expiresAt ? (
-                        <p className="mt-1 text-xs text-slate-500">
-                          Expires{" "}
-                          {new Intl.DateTimeFormat("en-NZ", {
-                            dateStyle: "medium",
-                          }).format(new Date(document.expiresAt))}
-                        </p>
-                      ) : null}
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span
-                          className={cx(
-                            "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em]",
-                            document.verificationStatus === "APPROVED"
-                              ? "bg-emerald-100 text-emerald-700"
-                              : document.verificationStatus === "REJECTED"
-                                ? "bg-rose-100 text-rose-700"
-                                : "bg-amber-100 text-amber-800",
-                          )}
-                        >
-                          {getDocumentVerificationLabel(
-                            document.verificationStatus,
-                          )}
-                        </span>
-                        {document.verificationNote ? (
-                          <span className="text-xs text-slate-500">
-                            {document.verificationNote}
-                          </span>
-                        ) : null}
-                      </div>
+                      <p className="mt-2"><Pill tone={document.verificationStatus === "APPROVED" ? "good" : document.verificationStatus === "REJECTED" ? "bad" : "warn"}>{getDocumentVerificationLabel(document.verificationStatus)}</Pill></p>
+                      {document.verificationNote ? <p className="dash-copy mt-2">{document.verificationNote}</p> : null}
                     </div>
                   </div>
-                  <div className="flex gap-2">
-                    <a
-                      href={document.viewUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-center rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
-                    >
-                      View
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => removeDocument(document.id)}
-                      disabled={removingId === document.id}
-                      className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
-                    >
-                      {removingId === document.id ? (
-                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="h-4 w-4" />
-                      )}
+                  <div className="flex shrink-0 gap-3">
+                    <a href={document.viewUrl} target="_blank" rel="noreferrer" className="dash-btn dash-btn-quiet">View</a>
+                    <button type="button" onClick={() => void removeDocument(document.id)} disabled={removingId === document.id} className="dash-btn dash-btn-danger">
+                      {removingId === document.id ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                       Remove
                     </button>
                   </div>
-                </div>
-              ))
-            ) : (
-              <div className="rounded-[20px] border border-dashed border-slate-300 bg-slate-50 px-4 py-7 text-center sm:rounded-[24px] sm:py-8">
-                <p className="font-semibold text-slate-900">
-                  No documents uploaded for this category yet
-                </p>
-                <p className="mt-2 text-sm text-slate-500">
-                  Upload {selectedDocumentType.title.toLowerCase()} documents
-                  here so Match &apos;n Move can review and approve this part of
-                  your profile.
-                </p>
-              </div>
-            )}
-          </div>
-
-          <p className="mt-3 text-xs text-slate-500">
-            PDF, PNG, JPG, or WEBP up to 4MB. Uploaded documents stay pending
-            until a reviewer approves them.
-          </p>
-          {documentSuccess ? (
-            <p className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
-              {documentSuccess}
-            </p>
-          ) : null}
-          {documentError ? (
-            <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
-              {documentError}
-            </p>
-          ) : null}
-        </section>
-      </div>
-
-      {!profile.readiness.isLive ? (
-        <aside className="order-1 rounded-[24px] border border-slate-200 bg-[linear-gradient(180deg,#fff8ef,#ffffff)] p-4 shadow-sm sm:rounded-[30px] sm:p-5 2xl:order-2">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-600 sm:text-sm">
-                Verification readiness
-              </p>
-              <h2 className="mt-1 text-xl font-black tracking-[-0.05em] text-slate-950 sm:text-2xl">
-                {profile.readiness.missingCount} profile checks remaining
-              </h2>
-            </div>
-            <div className="rounded-2xl bg-white p-3 text-emerald-700 shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-          </div>
-
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            Complete every verification check to earn a verified profile badge.
-            Active accounts with a verified email and service regions can access
-            matching leads while these checks are pending.
-          </p>
-
-          <div className="mt-4 h-3 rounded-full bg-slate-200">
-            <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#f97316,#fb923c)]"
-              style={{ width: `${profile.readiness.completion}%` }}
-            />
-          </div>
-
-          {profile.readiness.nextStep ? (
-            <button
-              type="button"
-              onClick={() =>
-                openReadinessDestination(
-                  profile.readiness.nextStep!.destination,
-                )
-              }
-              className="mt-4 inline-flex w-full items-center justify-center rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:translate-y-[-1px]"
-            >
-              Next: {profile.readiness.nextStep.title}
-            </button>
-          ) : null}
-
-          <div className="mt-4 space-y-2 sm:mt-5 sm:space-y-3">
-            {readinessItems.map((item) => (
-              <ReadinessCard
-                key={item.key}
-                title={item.title}
-                value={item.key === "email" ? profile.email : item.label}
-                status={item.complete ? "Complete" : item.description}
-                complete={item.complete}
-                actionLabel={
-                  item.complete
-                    ? undefined
-                    : item.destination === "security"
-                      ? "Open security"
-                      : item.destination === "documents"
-                        ? "Upload docs"
-                        : "Edit profile"
-                }
-                onClick={
-                  item.complete
-                    ? undefined
-                    : () => openReadinessDestination(item.destination)
-                }
-              />
-            ))}
-          </div>
-        </aside>
-      ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="dash-copy mt-2">Nothing added yet.</p>}
+        </Panel>
+      </section>
     </div>
   );
 }
 
-function EditableField({
-  label,
-  value,
-  editing,
-  onChange,
-  placeholder,
-  inputMode,
-}: {
+function ReadField({ label, value, prose }: { label: string; value?: string | null; prose?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <p className="dash-label">{label}</p>
+      <p className={cx("mt-1 break-words", value ? (prose ? "whitespace-pre-wrap text-[0.95rem] leading-7 text-ink" : "text-base font-bold text-ink") : "text-base text-slate-500")}>
+        {value || "Not added yet"}
+      </p>
+    </div>
+  );
+}
+
+function EditableField({ label, value, editing, onChange, placeholder, inputMode, type = "text", autoComplete }: {
   label: string;
   value: string;
   editing: boolean;
   onChange: (value: string) => void;
-  placeholder: string;
+  placeholder?: string;
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
+  type?: string;
+  autoComplete?: string;
 }) {
+  if (!editing) return <ReadField label={label} value={value} />;
   return (
-    <div className="rounded-[20px] border border-slate-200 bg-slate-50 p-3 sm:rounded-[24px] sm:p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-        {label}
-      </p>
-      {editing ? (
-        <input
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          inputMode={inputMode}
-          className="mt-3 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-slate-500"
-        />
-      ) : (
-        <p className="mt-3 break-words text-lg font-black tracking-[-0.04em] text-slate-950">
-          {value || placeholder}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function ReadinessCard({
-  title,
-  value,
-  status,
-  complete,
-  actionLabel,
-  onClick,
-}: {
-  title: string;
-  value: string;
-  status: string;
-  complete: boolean;
-  actionLabel?: string;
-  onClick?: () => void;
-}) {
-  return (
-    <div
-      className={cx(
-        "rounded-[20px] border p-3 sm:rounded-[24px] sm:p-4",
-        complete
-          ? "border-emerald-200 bg-emerald-50"
-          : "border-slate-200 bg-white",
-      )}
-    >
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-        {title}
-      </p>
-      <p className="mt-2 break-words text-sm font-semibold text-slate-900">
-        {value}
-      </p>
-      <p
-        className={cx(
-          "mt-1 text-sm",
-          complete ? "text-emerald-700" : "text-slate-500",
-        )}
-      >
-        {status}
-      </p>
-      {actionLabel && onClick ? (
-        <button
-          type="button"
-          onClick={onClick}
-          className="mt-3 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-        >
-          {actionLabel}
-        </button>
-      ) : null}
-    </div>
+    <label className="block text-[0.95rem] font-bold text-ink">
+      {label}
+      <input type={type} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} inputMode={inputMode} className="dash-input mt-2 font-normal" />
+    </label>
   );
 }

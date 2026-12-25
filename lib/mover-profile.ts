@@ -160,7 +160,7 @@ export function calculateMoverProfileReadiness(mover: {
       key: "serviceAreas",
       complete: mover.serviceAreas.length > 0,
       label: mover.serviceAreas.length ? `${mover.serviceAreas.length} selected` : "Add regions",
-      title: "Choose service areas",
+      title: "Choose your regions",
       description: "Select the NZ regions your team actively covers so leads are matched correctly.",
       destination: "profile",
     },

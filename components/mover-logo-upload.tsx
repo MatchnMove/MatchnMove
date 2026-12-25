@@ -2,7 +2,8 @@
 "use client";
 
 import { ChangeEvent, useState, useTransition } from "react";
-import { CheckCircle2, ImagePlus, LoaderCircle, UploadCloud } from "lucide-react";
+import { LoaderCircle, UploadCloud } from "lucide-react";
+import { Notice, Panel } from "@/components/partner-dashboard/kit";
 
 type MoverLogoUploadProps = {
   initialLogoUrl: string | null;
@@ -19,6 +20,8 @@ export function MoverLogoUpload({ initialLogoUrl, onSaved }: MoverLogoUploadProp
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Lets the same file be chosen again after an error.
+    event.target.value = "";
     if (!file) return;
 
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
@@ -50,7 +53,11 @@ export function MoverLogoUpload({ initialLogoUrl, onSaved }: MoverLogoUploadProp
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ logoUrl: result })
-        });
+        }).catch(() => null);
+        if (!response) {
+          setError("We couldn't reach the server. Check your connection and try again.");
+          return;
+        }
 
         const payload = (await response.json().catch(() => null)) as { logoUrl?: string; error?: string; readiness?: unknown } | null;
 
@@ -60,7 +67,7 @@ export function MoverLogoUpload({ initialLogoUrl, onSaved }: MoverLogoUploadProp
         }
 
         setLogoUrl(payload?.logoUrl ?? result);
-        setMessage("Logo saved. It can now appear on the About page partner wall.");
+        setMessage("Your logo is saved.");
         if (payload?.logoUrl) {
           onSaved?.({ logoUrl: payload.logoUrl, readiness: payload.readiness });
         }
@@ -71,44 +78,21 @@ export function MoverLogoUpload({ initialLogoUrl, onSaved }: MoverLogoUploadProp
   };
 
   return (
-    <div className="rounded-[24px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff,#f8fbff)] p-4 shadow-sm sm:rounded-[28px] sm:p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-700 sm:text-sm">Branding</p>
-          <h2 className="mt-1 text-xl font-black tracking-[-0.04em] text-slate-950 sm:mt-2 sm:text-3xl">Company logo</h2>
+    <Panel title="Company logo" copy="Shown on your public profile. PNG, JPG or WEBP, up to 256KB.">
+      <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div className="grid h-28 w-full shrink-0 place-items-center rounded-2xl border border-dashed border-[#c9d4e2] bg-brand-mist px-4 sm:w-52">
+          {logoUrl ? (
+            <img src={logoUrl} alt="Your company logo" className="max-h-20 w-auto max-w-full object-contain" />
+          ) : <p className="text-[0.95rem] font-semibold text-slate-500">No logo yet</p>}
         </div>
-        <div className="rounded-xl bg-sky-50 p-2.5 text-sky-700 sm:rounded-2xl sm:p-3">
-          <ImagePlus className="h-5 w-5" />
-        </div>
+        <label className={`dash-btn dash-btn-dark cursor-pointer focus-within:ring-4 focus-within:ring-sky-200 ${isPending ? "opacity-60" : ""}`}>
+          {isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
+          {isPending ? "Saving" : logoUrl ? "Change logo" : "Add a logo"}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={handleFileChange} disabled={isPending} />
+        </label>
       </div>
-
-      <div className="mt-4 flex h-32 items-center justify-center rounded-[20px] border border-dashed border-slate-300 bg-slate-50 px-4 sm:mt-5 sm:h-40 sm:rounded-[24px]">
-        {logoUrl ? (
-          <img src={logoUrl} alt="Company logo preview" className="max-h-24 w-auto max-w-full object-contain" />
-        ) : (
-          <div className="text-center">
-            <p className="text-sm font-semibold text-slate-700">No logo uploaded yet</p>
-            <p className="mt-1 text-sm text-slate-500">Add one here and it can automatically populate the About page.</p>
-          </div>
-        )}
-      </div>
-
-      <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#0f172a,#1e3a5f)] px-4 py-3 text-sm font-semibold text-white transition hover:translate-y-[-1px] sm:mt-5">
-        {isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
-        {isPending ? "Saving logo..." : "Upload logo"}
-        <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleFileChange} disabled={isPending} />
-      </label>
-
-      <p className="mt-3 text-sm leading-6 text-slate-500">PNG, JPG, or WEBP up to 256KB.</p>
-
-      {message ? (
-        <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-emerald-700">
-          <CheckCircle2 className="h-4 w-4" />
-          {message}
-        </p>
-      ) : null}
-
-      {error ? <p className="mt-4 text-sm font-semibold text-rose-600">{error}</p> : null}
-    </div>
+      {message ? <Notice tone="success" className="mt-4">{message}</Notice> : null}
+      {error ? <Notice tone="error" className="mt-4">{error}</Notice> : null}
+    </Panel>
   );
 }

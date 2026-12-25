@@ -184,7 +184,7 @@ SMTP_REQUIRE_TLS=true
 
 When `EMAIL_FORCE_SMTP_USER_FROM=true`, the app preserves `LEAD_FROM_NAME` but uses the authenticated `SMTP_USER`
 address to avoid sender-alignment problems. Movers can send themselves a privacy-safe alert test from Dashboard →
-Security. An accepted test confirms the SMTP handoff only; the mover should check both Inbox and Spam, mark a valid
+Alerts and security. An accepted test confirms the SMTP handoff only; the mover should check both Inbox and Spam, mark a valid
 message as not spam, and add the sender to contacts.
 
 Before relying on lead alerts in production, verify one received message with Gmail's **Show original** view. SPF,
