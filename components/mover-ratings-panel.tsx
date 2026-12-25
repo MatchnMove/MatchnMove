@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Award, Medal, MessageSquareText, ShieldCheck, Star, Trophy } from "lucide-react";
-import { ReviewModerationStatus } from "@prisma/client";
+import { MessageSquareText, Star } from "lucide-react";
+import type { ReviewModerationStatus } from "@prisma/client";
+import { EmptyState, PageHeader, Panel, Pill, type Tone } from "@/components/partner-dashboard/kit";
 import { ReviewStars } from "@/components/review-stars";
 import { cx } from "@/lib/utils";
 
@@ -67,230 +68,103 @@ const subRatings = [
   { key: "valueForMoneyAverage", label: "Value for money" },
 ] as const;
 
+const reviewStatus: Record<ReviewModerationStatus, { label: string; tone: Tone }> = {
+  APPROVED: { label: "Approved", tone: "good" },
+  PENDING: { label: "Being checked", tone: "warn" },
+  REJECTED: { label: "Not shown", tone: "neutral" },
+};
+
 export function MoverRatingsPanel({ ratings }: RatingsPanelProps) {
-  const summary = ratings.summary;
-  const breakdown = summary
-    ? [
-        { label: "5 star", value: summary.fiveStarCount },
-        { label: "4 star", value: summary.fourStarCount },
-        { label: "3 star", value: summary.threeStarCount },
-        { label: "2 star", value: summary.twoStarCount },
-        { label: "1 star", value: summary.oneStarCount },
-      ]
-    : [];
+  const { summary } = ratings;
+  const total = summary?.totalReviewCount ?? 0;
+  const breakdown = [
+    { stars: 5, count: summary?.fiveStarCount ?? 0 },
+    { stars: 4, count: summary?.fourStarCount ?? 0 },
+    { stars: 3, count: summary?.threeStarCount ?? 0 },
+    { stars: 2, count: summary?.twoStarCount ?? 0 },
+    { stars: 1, count: summary?.oneStarCount ?? 0 },
+  ];
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.92fr)]">
-        <section className="rounded-[24px] border border-slate-200 bg-[linear-gradient(145deg,#081a2b,#102845)] p-5 text-white shadow-sm sm:rounded-[30px] sm:p-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-200 sm:text-sm">Ratings overview</p>
-          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6">
+      <PageHeader
+        title="Reviews"
+        copy="When you mark a job as won, we ask the customer for a review. Approved reviews show on your public profile."
+        action={total || ratings.recentReviews.length ? <Link href="/mover/reviews" className="dash-btn dash-btn-quiet"><MessageSquareText aria-hidden="true" className="h-4 w-4" />Reply to reviews</Link> : undefined}
+      />
+
+      {total && summary ? (
+        <Panel title="Your rating">
+          <div className="mt-4 grid gap-8 md:grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)]">
             <div>
-              <p className="text-[clamp(2.6rem,8vw,4.8rem)] font-black tracking-[-0.06em] text-white">
-                {summary?.averageRating.toFixed(2) ?? "0.00"}
-              </p>
-              <div className="mt-2 flex items-center gap-3">
-                <ReviewStars rating={summary?.averageRating ?? 0} size="lg" />
-                <p className="text-sm text-slate-300">
-                  {summary?.totalReviewCount ?? 0} verified review{(summary?.totalReviewCount ?? 0) === 1 ? "" : "s"}
-                </p>
-              </div>
+              <p className="text-[3.25rem] font-extrabold leading-none tracking-[-0.04em] text-ink">{summary.averageRating.toFixed(1)}</p>
+              <ReviewStars rating={summary.averageRating} size="lg" className="mt-3" />
+              <p className="dash-copy mt-2">From {total} review{total === 1 ? "" : "s"}. {Math.round(summary.recommendationRate)}% would recommend you.</p>
             </div>
-
-            <div className="grid gap-2 sm:grid-cols-2">
-              <MetricPill icon={ShieldCheck} label="Public rating" value={summary?.leaderboardEligible ? "Ranked" : "Not yet ranked"} />
-              <MetricPill icon={MessageSquareText} label="Pending text reviews" value={String(ratings.pendingCount)} />
-              <MetricPill icon={Award} label="Recommend rate" value={`${Math.round(summary?.recommendationRate ?? 0)}%`} />
-              <MetricPill
-                icon={Star}
-                label="Leaderboard rank"
-                value={ratings.competition.value}
-                meta={ratings.competition.detail}
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-3 md:grid-cols-5">
-            {breakdown.map((bucket) => (
-              <div key={bucket.label} className="rounded-[20px] border border-white/10 bg-white/[0.06] px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.16em] text-sky-100/75">{bucket.label}</p>
-                <p className="mt-2 text-2xl font-black tracking-[-0.04em] text-white">{bucket.value}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[30px] sm:p-6">
-          <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-sky-50 p-3 text-sky-700">
-              <Trophy className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 sm:text-sm">Sub-ratings</p>
-              <h2 className="mt-1 text-xl font-black tracking-[-0.05em] text-slate-950 sm:text-2xl">Customer experience signals</h2>
-            </div>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {subRatings.map((item) => (
-              <div key={item.key} className="rounded-[20px] border border-slate-200 bg-slate-50 p-4">
-                <div className="flex flex-col items-center gap-3 text-center min-[520px]:flex-row min-[520px]:items-center min-[520px]:justify-between min-[520px]:text-left">
-                  <p className="font-semibold text-slate-900">{item.label}</p>
-                  <div className="flex items-center justify-center gap-3">
-                    <ReviewStars rating={summary?.[item.key] ?? 0} />
-                    <span className="text-sm font-semibold text-slate-600">
-                      {(summary?.[item.key] ?? 0).toFixed(1)}
-                    </span>
-                  </div>
+            <ul className="space-y-2.5">
+              {breakdown.map((row) => (
+                <li key={row.stars} className="flex items-center gap-3 text-[0.95rem] font-semibold text-ink">
+                  <span className="w-14 shrink-0">{row.stars} star{row.stars === 1 ? "" : "s"}</span>
+                  <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-brand-orange" style={{ width: `${(row.count / total) * 100}%` }} /></span>
+                  <span className="w-6 text-right tabular-nums">{row.count}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="space-y-2.5">
+              {subRatings.map((item) => (
+                <div key={item.key} className="flex items-center justify-between gap-3 text-[0.95rem]">
+                  <dt className="text-slate-600">{item.label}</dt>
+                  <dd className="font-extrabold tabular-nums text-ink">{summary[item.key].toFixed(1)}</dd>
                 </div>
-              </div>
-            ))}
+              ))}
+            </dl>
           </div>
-        </section>
-      </div>
+        </Panel>
+      ) : null}
 
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
-        <section className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[30px] sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 sm:text-sm">Recent reviews</p>
-              <h2 className="mt-1 text-xl font-black tracking-[-0.05em] text-slate-950 sm:text-2xl">What customers are saying</h2>
-            </div>
-            <Link
-              href="/movers"
-              className="inline-flex min-h-[42px] items-center justify-center rounded-2xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              View public profiles
-            </Link>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {ratings.recentReviews.length ? (
-              ratings.recentReviews.map((review) => (
-                <article key={review.id} className="rounded-[22px] border border-slate-200 bg-slate-50 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-slate-900">{review.customerName}</p>
-                      <p className="mt-1 text-sm text-slate-500">{review.routeLabel}</p>
-                    </div>
-                    <div className="text-right">
-                      <ReviewStars rating={review.overallRating} />
-                      <span
-                        className={cx(
-                          "mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em]",
-                          review.moderationStatus === "APPROVED"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : review.moderationStatus === "REJECTED"
-                              ? "bg-rose-100 text-rose-700"
-                              : "bg-amber-100 text-amber-800",
-                        )}
-                      >
-                        {review.moderationStatus}
-                      </span>
-                    </div>
+      <Panel title="What customers said">
+        {ratings.recentReviews.length ? (
+          <ul className="mt-4 divide-y divide-[#e6ecf3] border-t border-[#e6ecf3]">
+            {ratings.recentReviews.map((review) => {
+              const status = reviewStatus[review.moderationStatus];
+              return (
+                <li key={review.id} className="py-5 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <ReviewStars rating={review.overallRating} />
+                    <Pill tone={status.tone}>{review.isPublic ? "On your public profile" : status.label}</Pill>
                   </div>
-
-                  {review.writtenReview ? (
-                    <p className="mt-4 text-sm leading-7 text-slate-600">{review.writtenReview}</p>
-                  ) : (
-                    <p className="mt-4 text-sm text-slate-500">Star rating only. No written review was left.</p>
-                  )}
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {review.recommendMover !== null ? (
-                      <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">
-                        {review.recommendMover ? "Would recommend" : "Would not recommend"}
-                      </span>
-                    ) : null}
-                    {review.isPublic ? (
-                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
-                        Publicly visible
-                      </span>
-                    ) : null}
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className="rounded-[22px] border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-                <p className="font-semibold text-slate-900">No reviews yet</p>
-                <p className="mt-2 text-sm text-slate-500">
-                  Reviews will appear here after completed jobs are marked as won and customers submit the secure survey.
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[30px] sm:p-6">
-          <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-amber-50 p-3 text-amber-600">
-              <Medal className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 sm:text-sm">Mover leaderboard</p>
-              <h2 className="mt-1 text-xl font-black tracking-[-0.05em] text-slate-950 sm:text-2xl">How you stack up</h2>
-            </div>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {ratings.leaderboard.map((entry) => (
-              <div
-                key={entry.id}
-                className={cx(
-                  "rounded-[22px] border p-4",
-                  entry.isCurrentMover ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-slate-50",
-                )}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className={cx("font-semibold", entry.isCurrentMover ? "text-white" : "text-slate-900")}>
-                      {entry.companyName}
-                    </p>
-                    <p className={cx("mt-1 text-sm", entry.isCurrentMover ? "text-slate-300" : "text-slate-500")}>
-                      {entry.leaderboardEligible ? `Rank #${entry.rank}` : "Not yet ranked"}
-                    </p>
-                  </div>
-                  {entry.rank === 1 ? (
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">
-                      Top performer
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="mt-4 flex items-center gap-3">
-                  <ReviewStars rating={entry.averageRating} />
-                  <p className={cx("text-sm font-semibold", entry.isCurrentMover ? "text-white" : "text-slate-700")}>
-                    {entry.averageRating.toFixed(2)} | {entry.totalReviewCount} reviews
+                  <p className="mt-3 max-w-2xl text-base leading-7 text-ink">{review.writtenReview || "This customer left stars without a comment."}</p>
+                  <p className="mt-2 text-[0.95rem] text-slate-600">
+                    {review.customerName}, {review.routeLabel}
+                    {review.recommendMover === null ? "" : review.recommendMover ? ". Would recommend you." : ". Wouldn't recommend you."}
                   </p>
-                </div>
-              </div>
-            ))}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="mt-4">
+            <EmptyState icon={Star} title="No reviews yet" copy="Open a lead, win the job, then mark it as won. We'll email the customer for you." />
           </div>
-        </section>
-      </div>
-    </div>
-  );
-}
+        )}
+      </Panel>
 
-function MetricPill({
-  icon: Icon,
-  label,
-  value,
-  meta,
-}: {
-  icon: typeof ShieldCheck;
-  label: string;
-  value: string;
-  meta?: string;
-}) {
-  return (
-    <div className="rounded-[18px] border border-white/10 bg-white/[0.06] px-4 py-3">
-      <div className="flex items-center gap-2 text-sky-100">
-        <Icon className="h-4 w-4" />
-        <p className="text-xs uppercase tracking-[0.16em]">{label}</p>
-      </div>
-      <p className="mt-2 text-lg font-black tracking-[-0.04em] text-white">{value}</p>
-      {meta ? <p className="mt-1 text-xs leading-5 text-slate-300">{meta}</p> : null}
+      {ratings.leaderboard.length ? (
+        <Panel title="How you compare" copy={ratings.competition.detail}>
+          <ol className="mt-4 divide-y divide-[#e6ecf3] border-t border-[#e6ecf3]">
+            {ratings.leaderboard.map((entry) => (
+              <li key={entry.id} className={cx("flex items-center gap-4 py-3.5", entry.isCurrentMover && "-mx-3 rounded-xl bg-brand-sky px-3")}>
+                <span className="w-9 shrink-0 text-lg font-extrabold tabular-nums text-ink">{entry.rank ?? "–"}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-base font-bold text-ink">{entry.companyName}{entry.isCurrentMover ? " (you)" : ""}</span>
+                  <span className="block text-sm text-slate-600">{entry.totalReviewCount} review{entry.totalReviewCount === 1 ? "" : "s"}{entry.leaderboardEligible ? "" : ", not ranked yet"}</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-2 font-extrabold tabular-nums text-ink"><Star aria-hidden="true" className="h-4 w-4 fill-brand-orange text-brand-orange" />{entry.averageRating.toFixed(1)}</span>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      ) : null}
     </div>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowRight, Bell, BellRing, Check, CheckCircle2, ChevronRight, LoaderCircle, Monitor, MoreHorizontal, Share, ShieldCheck, Smartphone, X } from "lucide-react";
+import { ArrowDownToLine, Bell, BellRing, Check, LoaderCircle, Monitor, MoreHorizontal, Share, Smartphone, X } from "lucide-react";
+import { Notice } from "@/components/partner-dashboard/kit";
 import { applicationServerKey, disconnectMoverPushDevice, registerMoverAppWorker, type InstallPlatform } from "@/lib/mover-app-client";
 
 import { useMoverApp } from "@/components/mover-app-provider";
@@ -17,7 +18,6 @@ export function MoverAppInstallCard({ accountId, isTestAccount }: { accountId: s
   const [busy, setBusy] = useState<"install" | "enable" | "disable" | "test" | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
 
@@ -82,7 +82,7 @@ export function MoverAppInstallCard({ accountId, isTestAccount }: { accountId: s
       const response = await fetch("/api/mover/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: subscription.toJSON() }) });
       const data = await response.json();
       if (!response.ok) { await subscription.unsubscribe(); throw new Error(data.error || "Couldn't enable notifications."); }
-      setPushState("on"); setExpanded(true); setNotice("Notifications are on for this device. Send a test to check they're reaching you.");
+      setPushState("on"); setNotice("Notifications are on for this device. Send a test to check they're reaching you.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Couldn't enable notifications. Please try again."); }
     finally { setBusy(null); }
   }
@@ -108,72 +108,68 @@ export function MoverAppInstallCard({ accountId, isTestAccount }: { accountId: s
   }
 
   const iosNeedsInstall = platform === "ios" && !installed;
-  const notificationDetail = iosNeedsInstall ? "Install first, then open the app from your Home Screen."
-    : pushState === "on" ? "New quote alerts can reach this device, even when the app is closed."
-    : pushState === "blocked" ? "Allow notifications in your device or browser settings, then refresh this page."
-    : pushState === "unsupported" ? "Use a supported browser on your phone. On iPhone, open the installed Home Screen app."
-    : settings && !settings.ready ? "Phone alerts are being set up. Email notifications continue as usual."
-    : "Allow alerts so you know when a new quote matches your service area.";
+  const alertsOn = pushState === "on";
+  const alertCopy = iosNeedsInstall ? "On iPhone, add the app first. Then open it from your Home Screen to turn alerts on."
+    : alertsOn ? "New leads show up on this device, even when the app is closed."
+    : pushState === "blocked" ? "Notifications are blocked for this website. Allow them in your phone or browser settings, then refresh this page."
+    : pushState === "unsupported" ? "This browser can't show alerts. Try Chrome, or on iPhone open the app from your Home Screen."
+    : settings && !settings.ready ? "Phone alerts aren't available yet. You'll still get every lead by email."
+    : "Get a notification the moment a new lead arrives.";
+  const tick = (on: boolean, Icon: typeof Bell) => (
+    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? "bg-brand-teal text-white" : "bg-brand-sky text-brand-blue"}`}>
+      {on ? <Check aria-hidden="true" className="h-5 w-5" strokeWidth={3} /> : <Icon aria-hidden="true" className="h-5 w-5" />}
+    </span>
+  );
 
   return (
-    <section id="install-app" aria-labelledby="mover-app-heading" className="scroll-mt-5 overflow-hidden rounded-[26px] border border-slate-800 bg-[#0e1b30] text-white shadow-lg sm:rounded-[30px]">
-      {installed && pushState === "on" ? <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-7"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300"><CheckCircle2 className="h-5 w-5" /></span><div><p className="text-sm font-bold">Your business app is ready</p><p className="mt-0.5 text-xs text-slate-300">Installed · Notifications on</p></div></div><button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="min-h-11 rounded-xl border border-white/20 px-3 text-xs font-bold hover:bg-white/10">{expanded ? "Close" : "Manage app"}</button></div> : null}
-      <div className={installed && pushState === "on" && !expanded ? "hidden" : undefined}>
-      <div className="relative flex items-center justify-between gap-5 px-5 pb-5 pt-6 sm:px-7 sm:pt-7">
-        <div className="relative z-10 max-w-xl">
-          <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sky-200">
-            <Smartphone className="h-4 w-4" /><span>Your business app</span><span className="rounded-full border border-white/15 px-2 py-0.5 text-[9px] tracking-[0.12em] text-slate-300">Free to install</span>
+    <section id="install-app" aria-labelledby="mover-app-heading" className="dash-panel scroll-mt-6 p-5 sm:p-6">
+      <h2 id="mover-app-heading" className="dash-h2">Get leads on your phone</h2>
+      <p className="dash-copy mt-1.5">The faster you call, the better your chance of winning the job. Email alerts stay on either way.</p>
+      {isTestAccount ? <p className="dash-copy mt-1">This works on your test account too.</p> : null}
+      <div className="mt-4 divide-y divide-[#e6ecf3] border-t border-[#e6ecf3]">
+        <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            {tick(installed, Smartphone)}
+            <div className="min-w-0">
+              <p className="text-base font-bold text-ink">{installed ? "App added" : "Add the app"}</p>
+              <p className="dash-copy">{installed ? "Open Match 'n Move from its icon any time." : `Put Match 'n Move on your ${platform === "desktop" ? "phone or computer" : "Home Screen"}. It's free and uses this same account.`}</p>
+            </div>
           </div>
-          <h2 id="mover-app-heading" className="mt-3 text-[27px] font-black leading-[1.08] tracking-[-0.045em] sm:text-[34px]">{installed ? "Your dashboard. Always close." : "Your next job. A tap away."}</h2>
-          <p className="mt-3 max-w-md text-sm leading-6 text-slate-300">Add Match &apos;n Move to your {platform === "desktop" ? "phone or computer" : "Home Screen"} and get a notification when a new quote arrives.</p>
-          {isTestAccount ? <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-sky-400/10 px-2.5 py-1 text-xs text-sky-200"><ShieldCheck className="h-3.5 w-3.5" />Available on your test account too.</p> : null}
-        </div>
-        <div aria-hidden="true" className="relative mr-2 hidden h-[155px] w-[158px] shrink-0 rotate-[5deg] rounded-[25px] border-[5px] border-slate-600/80 bg-gradient-to-b from-sky-100 to-slate-50 px-3 pt-4 shadow-2xl min-[1100px]:block">
-          <div className="mx-auto -mt-3 h-1.5 w-12 rounded-full bg-slate-600" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/mover-app/icon-192.png" alt="" className="mx-auto mt-3 h-10 w-10 rounded-xl" />
-          <div className="absolute -left-12 right-2 top-[78px] -rotate-[5deg] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
-            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500"><span className="grid h-5 w-5 place-items-center rounded-md bg-orange-100 text-orange-600"><Bell className="h-3 w-3" /></span>MATCH &apos;N MOVE<span className="ml-auto font-normal">now</span></div>
-            <p className="mt-2 text-xs font-extrabold text-slate-900">New moving quote available</p><p className="mt-1 text-[10px] text-slate-500">Your next opportunity is ready.</p>
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+            {!installed ? <button type="button" onClick={() => void install()} disabled={Boolean(busy)} className="dash-btn dash-btn-quiet">{busy === "install" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowDownToLine className="h-4 w-4" />}Add the app</button> : null}
+            {!installed && canPrompt ? <button type="button" onClick={showGuide} className="dash-link min-h-[44px] text-[0.95rem]">Show me how</button> : null}
           </div>
         </div>
-      </div>
-
-      <div className="grid gap-px border-t border-white/10 bg-white/10 md:grid-cols-2">
-        <div className="bg-[#122238] p-5 sm:px-7">
-          <div className="flex items-center gap-2 text-sm font-bold"><span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${installed ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-white"}`}>{installed ? <Check className="h-3.5 w-3.5" /> : "1"}</span>{installed ? "App installed" : "Install your app"}</div>
-          <p className="mt-2 min-h-10 text-xs leading-5 text-slate-300">{installed ? "You're ready. Open Match 'n Move from your app icon anytime." : "A dedicated app window. Your existing account. Everything in one place."}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {!installed ? <button type="button" onClick={() => void install()} disabled={Boolean(busy)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 disabled:opacity-60">{busy === "install" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowDownToLine className="h-4 w-4" />}Install the business app</button> : <span className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-300"><CheckCircle2 className="h-4 w-4" />Ready to go</span>}
-            <button type="button" onClick={showGuide} className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-sky-200 underline decoration-sky-200/30 underline-offset-4 hover:text-white">How to install<ChevronRight className="h-3.5 w-3.5" /></button>
+        <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            {tick(alertsOn, Bell)}
+            <div className="min-w-0">
+              <p className="text-base font-bold text-ink">{alertsOn ? "Phone alerts are on" : "Turn on phone alerts"}</p>
+              <p className="dash-copy">{alertCopy}</p>
+            </div>
           </div>
-        </div>
-        <div className="bg-[#122238] p-5 sm:px-7">
-          <div className="flex items-center gap-2 text-sm font-bold"><span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${pushState === "on" ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-white"}`}>{pushState === "on" ? <Check className="h-3.5 w-3.5" /> : "2"}</span>{pushState === "on" ? "Notifications on" : "Turn on notifications"}</div>
-          <p className="mt-2 min-h-10 text-xs leading-5 text-slate-300">{notificationDetail}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {pushState === "on" ? <><button type="button" onClick={() => void sendTest()} disabled={Boolean(busy)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-200/30 bg-sky-400/10 px-4 py-3 text-sm font-bold text-sky-100 transition hover:bg-sky-400/20 disabled:opacity-60">{busy === "test" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}Send test notification</button><button type="button" onClick={() => void disable()} disabled={Boolean(busy)} className="min-h-11 text-xs font-semibold text-slate-300 underline underline-offset-4 disabled:opacity-50">Turn off</button></>
-              : iosNeedsInstall ? <button type="button" onClick={showGuide} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/5">Install first<ArrowRight className="h-4 w-4" /></button>
-              : pushState === "unsupported" ? <button type="button" onClick={showGuide} className="min-h-11 text-sm font-semibold text-sky-200 underline underline-offset-4">See supported devices</button>
-              : <button type="button" onClick={() => void enable()} disabled={Boolean(busy) || pushState === "loading" || pushState === "blocked" || !settings?.ready} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-bold transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50">{busy === "enable" || pushState === "loading" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}{pushState === "loading" ? "Checking this device…" : pushState === "blocked" ? "Blocked in settings" : "Enable notifications"}</button>}
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+            {alertsOn ? <>
+              <button type="button" onClick={() => void sendTest()} disabled={Boolean(busy)} className="dash-btn dash-btn-quiet">{busy === "test" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}Send a test</button>
+              <button type="button" onClick={() => void disable()} disabled={Boolean(busy)} className="dash-link min-h-[44px] text-[0.95rem] disabled:opacity-50">Turn off</button>
+            </> : iosNeedsInstall ? <button type="button" onClick={showGuide} className="dash-btn dash-btn-quiet">Show me how</button>
+              : pushState === "unsupported" ? <button type="button" onClick={showGuide} className="dash-btn dash-btn-quiet">See what works</button>
+              : pushState === "blocked" || (settings && !settings.ready) ? null
+              : <button type="button" onClick={() => void enable()} disabled={Boolean(busy) || pushState === "loading" || !settings?.ready} className="dash-btn dash-btn-quiet">{busy === "enable" || pushState === "loading" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}{pushState === "loading" ? "Checking" : "Turn on alerts"}</button>}
           </div>
         </div>
       </div>
-      <div className="px-5 py-3 sm:px-7">
-        <p className="text-[11px] leading-5 text-slate-400">Phone alerts are optional. Email alerts stay on. Customer details are only shown inside your signed-in dashboard.</p>
-        {notice ? <p role="status" className="mt-2 text-sm leading-5 text-emerald-200">{notice}</p> : null}
-        {error ? <p role="alert" className="mt-2 text-sm leading-5 text-orange-200">{error}</p> : null}
-      </div>
-      </div>
-      <dialog ref={dialogRef} className="m-auto max-h-[90dvh] w-[calc(100%_-_24px)] max-w-lg overflow-y-auto rounded-[28px] border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/65" onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }} aria-labelledby="install-guide-heading">
+      {notice ? <Notice tone="success" className="mt-4">{notice}</Notice> : null}
+      {error ? <Notice tone="error" className="mt-4">{error}</Notice> : null}
+      <dialog ref={dialogRef} className="m-auto max-h-[90dvh] w-[calc(100%_-_24px)] max-w-lg overflow-y-auto rounded-[20px] border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-ink-900/60" onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }} aria-labelledby="install-guide-heading">
         <div className="sticky top-0 z-10 border-b border-slate-100 bg-white px-6 pb-5 pt-6">
-          <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-700">Take your dashboard with you</p><h3 id="install-guide-heading" className="mt-2 text-2xl font-black tracking-tight">Install Match &apos;n Move</h3></div><button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close install guide" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 hover:bg-slate-200"><X className="h-5 w-5" /></button></div>
+          <div className="flex items-start justify-between gap-4"><div><h3 id="install-guide-heading" className="dash-h2 text-2xl">Install Match &apos;n Move</h3></div><button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close install guide" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 hover:bg-slate-200"><X className="h-5 w-5" /></button></div>
           <div className="mt-5 grid grid-cols-3 rounded-xl bg-slate-100 p-1" aria-label="Device instructions">
             {([{ id: "ios", label: "iPhone / iPad", icon: Smartphone }, { id: "android", label: "Android", icon: Smartphone }, { id: "desktop", label: "Computer", icon: Monitor }] as const).map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-pressed={guide === id} onClick={() => setGuide(id)} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-[11px] font-bold transition sm:text-xs ${guide === id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}><Icon className="h-3.5 w-3.5" />{label}</button>)}
           </div>
         </div>
-        <ol className="space-y-5 px-6 py-6">{guides[guide].map((step, index) => <li key={step.title} className="flex gap-3.5"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-orange-100 text-xs font-extrabold text-orange-700">{index + 1}</span><div><h4 className="pt-0.5 text-sm font-bold">{step.title}{guide === "ios" && index === 1 ? <span className="ml-2 inline-flex gap-1 align-middle text-sky-700"><Share className="h-4 w-4" /><MoreHorizontal className="h-4 w-4" /></span> : null}</h4><p className="mt-1.5 text-sm leading-6 text-slate-600">{step.text}</p></div></li>)}</ol>
-        <div className="px-6 pb-6"><div className="rounded-2xl bg-sky-50 p-4 text-xs leading-5 text-sky-900">Use the same email and password as your mover account. You don&apos;t need to create another account or visit an app store.</div><button type="button" onClick={() => dialogRef.current?.close()} className="mt-4 min-h-12 w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800">Got it</button></div>
+        <ol className="space-y-5 px-6 py-6">{guides[guide].map((step, index) => <li key={step.title} className="flex gap-3.5"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-orange text-xs font-extrabold text-ink">{index + 1}</span><div><h4 className="pt-0.5 text-sm font-bold">{step.title}{guide === "ios" && index === 1 ? <span className="ml-2 inline-flex gap-1 align-middle text-brand-blue"><Share className="h-4 w-4" /><MoreHorizontal className="h-4 w-4" /></span> : null}</h4><p className="mt-1.5 text-sm leading-6 text-slate-600">{step.text}</p></div></li>)}</ol>
+        <div className="px-6 pb-6"><div className="rounded-2xl bg-brand-sky p-4 text-sm leading-6 text-ink">Use the same email and password as your mover account. You don&apos;t need to create another account or visit an app store.</div><button type="button" onClick={() => dialogRef.current?.close()} className="dash-btn dash-btn-dark mt-4 w-full">Got it</button></div>
       </dialog>
     </section>
   );

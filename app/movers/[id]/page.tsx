@@ -120,7 +120,7 @@ export default async function Profile({
               Get moving quotes
             </Link>
             <Link
-              href="/mover/dashboard?section=profile"
+              href="/mover/dashboard?tab=profile"
               className="text-link mt-4 block py-2 text-sm"
             >
               Own this business? Complete your profile
